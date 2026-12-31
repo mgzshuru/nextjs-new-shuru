@@ -96,6 +96,26 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
               {description}
             </p>
           )}
+          <address className="not-italic text-sm text-muted-foreground leading-relaxed space-y-1">
+            <p className="font-semibold text-foreground">
+              {locale === "ar" ? "شركة شروع العربية" : "SHURU ALARABIAH COMPANY"}
+            </p>
+            <p>
+              {locale === "ar"
+                ? "7584 طريق الملك عبدالعزيز، مكتب 90-4، الدور الأول، الرياض 13513-5186، المملكة العربية السعودية"
+                : "7584 King Abdulaziz Road, Office 90-4, First Floor, Riyadh 13513-5186, Saudi Arabia"}
+            </p>
+            <p dir="ltr" className="text-start">
+              <a href="tel:+966580121986" className="hover:text-primary transition-colors duration-200">
+                +966 58 012 1986
+              </a>
+            </p>
+            <p>
+              <a href="mailto:info@shuru.sa" className="hover:text-primary transition-colors duration-200">
+                info@shuru.sa
+              </a>
+            </p>
+          </address>
           {socialLinks && socialLinks.length > 0 && (
             <div className="flex flex-wrap gap-2.5 mt-1">
               {socialLinks.map((social, index) => (
