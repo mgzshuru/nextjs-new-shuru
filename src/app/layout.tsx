@@ -45,8 +45,8 @@ export async function generateMetadata(): Promise<Metadata> {
     getHeaderSettings(locale),
   ]);
 
-  const siteName = globalData?.seoTitle?.trim() || globalData?.siteName?.trim() || "Shuru";
-  const description = globalData?.seoDescription || globalData?.siteDescription || "Shuru multilingual platform.";
+  const siteName = globalData?.seoTitle?.trim() || globalData?.siteName?.trim() || "SHURU";
+  const description = globalData?.seoDescription || globalData?.siteDescription || "SHURU multilingual platform.";
   const keywords = globalData?.seoKeywords ? globalData.seoKeywords.split(",").map((kw) => kw.trim()) : undefined;
   const ogImage = globalData?.ogImage;
   const ogImageUrl = ogImage?.url ?? undefined;
