@@ -12,7 +12,7 @@ type TopBannerProps = {
 };
 
 export default function TopBanner({
-  message = "Welcome to Shuru. Subscribe to get the latest updates.",
+  message = "Welcome to SHURU. Subscribe to get the latest updates.",
   dismissible = true,
   onDismiss,
   linkUrl,
