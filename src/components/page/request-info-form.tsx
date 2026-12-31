@@ -304,7 +304,7 @@ export function RequestInfoForm({
           toast.success(
             isAr
               ? "تم إرسال طلبكم بنجاح! سيتواصل معكم فريق شروع قريباً."
-              : "Your request has been submitted successfully! The Shuru team will contact you soon."
+              : "Your request has been submitted successfully! The SHURU team will contact you soon."
           );
           window.scrollTo({ top: 0, behavior: "smooth" });
         } else {
@@ -1114,7 +1114,7 @@ export function RequestInfoForm({
               <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                 {workflowStep2Desc || (isAr
                   ? "نحدد قائد التكليف والخبراء المناسبين من شبكة شروع."
-                  : "We assign the engagement lead and tailored subject matter experts from Shuru's network.")}
+                  : "We assign the engagement lead and tailored subject matter experts from SHURU's network.")}
               </p>
             </div>
           </div>
