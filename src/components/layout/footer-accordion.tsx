@@ -33,7 +33,7 @@ export function FooterAccordion({ columns, locale }: { columns: FooterColumn[]; 
   if (!columns || columns.length === 0) return null;
 
   return (
-    <div className="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-8 lg:gap-12">
+    <div className="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5 sm:gap-8 lg:gap-8">
       {columns.map((col, index) => {
         const isOpen = openIndexes.includes(index);
         return (
@@ -64,7 +64,7 @@ export function FooterAccordion({ columns, locale }: { columns: FooterColumn[]; 
                     rel={link.openInNewTab ? "noopener noreferrer" : undefined}
                     className="group inline-flex items-center text-sm text-muted-foreground hover:text-primary transition-colors duration-200"
                   >
-                    <span className="transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
+                    <span dir="auto" className="transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
                       {link.label}
                     </span>
                   </Link>
