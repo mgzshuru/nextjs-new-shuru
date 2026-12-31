@@ -15,6 +15,8 @@ import {
   Search,
   GraduationCap,
   Sparkles,
+  Eye,
+  Flag,
 } from 'lucide-react';
 import { locales } from '@/lib/i18n';
 import { usePathname } from 'next/navigation';
@@ -34,6 +36,8 @@ const iconMap: Record<string, React.ReactNode> = {
   Compass: <Compass className="h-6 w-6" />,
   Search: <Search className="h-6 w-6" />,
   GraduationCap: <GraduationCap className="h-6 w-6" />,
+  Eye: <Eye className="h-6 w-6" />,
+  Flag: <Flag className="h-6 w-6" />,
 };
 
 function getIcon(name?: string, defaultIcon?: React.ReactNode) {
