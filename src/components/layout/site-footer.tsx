@@ -92,7 +92,7 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
             quality={100}
           />
           {description && (
-            <p className="text-sm text-muted-foreground leading-relaxed">
+            <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
               {description}
             </p>
           )}
@@ -116,7 +116,7 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
 
         {/* Link Columns with Accordion on Mobile */}
         {columns && columns.length > 0 && (
-          <div className="flex-1 md:max-w-3xl">
+          <div className="flex-1 lg:max-w-4xl">
             <FooterAccordion columns={columns} locale={locale} />
           </div>
         )}
