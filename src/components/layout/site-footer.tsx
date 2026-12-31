@@ -69,7 +69,9 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
 
   const { lightLogoUrl, darkLogoUrl, description, showContactInfo, legalName, address, phone, email, columns, socialLinks, bottomLinks } = footerData;
 
-  const currentYear = new Date().getFullYear();
+  const currentYear = Number(
+    new Intl.DateTimeFormat("en", { year: "numeric", timeZone: "Asia/Riyadh" }).format(new Date())
+  );
   const hardcodedCopyright = t("copyright", { year: currentYear });
 
   return (
