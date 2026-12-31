@@ -2,7 +2,7 @@
   "home": {
     "eyebrow": "Digital Foundation",
     "title": "Launch multilingual experiences that feel native from day one.",
-    "description": "Shuru helps teams publish fast, stay consistent across languages, and keep content operations simple with a connected CMS and frontend workflow.",
+    "description": "SHURU helps teams publish fast, stay consistent across languages, and keep content operations simple with a connected CMS and frontend workflow.",
     "primaryCta": "Explore Services",
     "secondaryCta": "Contact Team",
     "cards": {
@@ -21,7 +21,7 @@
     }
   },
   "footer": {
-    "copyright": "© {year} Shuru. All rights reserved."
+    "copyright": "© {year} SHURU. All rights reserved."
   },
   "insights": {
     "title": "Insights",
@@ -124,7 +124,7 @@
   },
   "subscribe": {
     "title": "Subscribe to our Newsletter",
-    "description": "Stay updated with the latest insights, news, and project releases from Shuru.",
+    "description": "Stay updated with the latest insights, news, and project releases from SHURU.",
     "form": {
       "fullName": "Full Name *",
       "email": "Email *",
@@ -198,7 +198,7 @@
   "requestInfo": {
     "badge": "Request Information & Advisory",
     "title": "Request for Information (RFI)",
-    "description": "Share your project needs and documentation. The Shuru team will evaluate your request and propose the optimal scope and tailored experts to achieve your goals.",
+    "description": "Share your project needs and documentation. The SHURU team will evaluate your request and propose the optimal scope and tailored experts to achieve your goals.",
     "sections": {
       "applicant": "Applicant Information",
       "request": "Request & Need Details",
@@ -286,7 +286,7 @@
       "step2": {
         "number": "02",
         "title": "We Match Suitable Expertise",
-        "desc": "We assign the engagement lead and matching experts from the Shuru network."
+        "desc": "We assign the engagement lead and matching experts from the SHURU network."
       },
       "step3": {
         "number": "03",
