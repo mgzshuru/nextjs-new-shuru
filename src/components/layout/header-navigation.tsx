@@ -201,7 +201,7 @@ export function HeaderNavigation({
             </Button>
           </div>
 
-          <div className="flex items-center justify-center pb-1 sm:pb-2" aria-label="Shuru logo">
+          <div className="flex items-center justify-center pb-1 sm:pb-2" aria-label="SHURU logo">
             <Link href={`/${locale}`} className="inline-flex items-center justify-center">
               <ThemeLogo
                 lightLogoUrl={lightLogoUrl}
