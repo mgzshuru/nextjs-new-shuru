@@ -19,6 +19,11 @@ type StrapiFooterEntry = {
   lightLogoImage?: StrapiMedia | null;
   darkLogoImage?: StrapiMedia | null;
   description?: string | null;
+  showContactInfo?: boolean | null;
+  legalName?: string | null;
+  address?: string | null;
+  phone?: string | null;
+  email?: string | null;
   columns?: StrapiFooterColumn[] | null;
   socialLinks?: StrapiSocialLink[] | null;
   bottomLinks?: StrapiFooterLink[] | null;
@@ -69,6 +74,11 @@ export type FooterSettings = {
   lightLogoUrl: string | null;
   darkLogoUrl: string | null;
   description: string;
+  showContactInfo: boolean;
+  legalName: string;
+  address: string;
+  phone: string;
+  email: string;
   columns: FooterColumn[];
   socialLinks: SocialLink[];
   bottomLinks: FooterLink[];
@@ -145,6 +155,11 @@ const normalizeFooter = (locale: Locale, payload: StrapiFooterPayload): FooterSe
     lightLogoUrl,
     darkLogoUrl,
     description,
+    showContactInfo: data.showContactInfo ?? true,
+    legalName: data.legalName?.trim() || (locale === "ar" ? "شركة شروع العربية" : "SHURU ALARABIAH COMPANY"),
+    address: data.address?.trim() || (locale === "ar" ? "7584 طريق الملك عبدالعزيز، مكتب 90-4، الدور الأول، الرياض 13513-5186، المملكة العربية السعودية" : "7584 King Abdulaziz Road, Office 90-4, First Floor, Riyadh 13513-5186, Saudi Arabia"),
+    phone: data.phone?.trim() || "+966 58 012 1986",
+    email: data.email?.trim() || "info@shuru.sa",
     columns,
     socialLinks,
     bottomLinks,

@@ -67,9 +67,11 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
     return null;
   }
 
-  const { lightLogoUrl, darkLogoUrl, description, columns, socialLinks, bottomLinks } = footerData;
+  const { lightLogoUrl, darkLogoUrl, description, showContactInfo, legalName, address, phone, email, columns, socialLinks, bottomLinks } = footerData;
 
-  const currentYear = new Date().getFullYear();
+  const currentYear = Number(
+    new Intl.DateTimeFormat("en", { year: "numeric", timeZone: "Asia/Riyadh" }).format(new Date())
+  );
   const hardcodedCopyright = t("copyright", { year: currentYear });
 
   return (
@@ -92,9 +94,31 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
             quality={100}
           />
           {description && (
-            <p className="text-sm text-muted-foreground leading-relaxed">
+            <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
               {description}
             </p>
+          )}
+          {showContactInfo && (
+            <address className="not-italic text-sm text-muted-foreground leading-relaxed space-y-1">
+              {legalName && (
+                <p className="font-semibold text-foreground">{legalName}</p>
+              )}
+              {address && <p className="whitespace-pre-line">{address}</p>}
+              {phone && (
+                <p dir="ltr" className="text-start">
+                  <a href={"tel:" + phone.replace(/[^0-9+]/g, "")} className="hover:text-primary transition-colors duration-200">
+                    {phone}
+                  </a>
+                </p>
+              )}
+              {email && (
+                <p>
+                  <a href={"mailto:" + email} className="hover:text-primary transition-colors duration-200">
+                    {email}
+                  </a>
+                </p>
+              )}
+            </address>
           )}
           {socialLinks && socialLinks.length > 0 && (
             <div className="flex flex-wrap gap-2.5 mt-1">
@@ -116,7 +140,7 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
 
         {/* Link Columns with Accordion on Mobile */}
         {columns && columns.length > 0 && (
-          <div className="flex-1 md:max-w-3xl">
+          <div className="flex-1 lg:max-w-4xl">
             <FooterAccordion columns={columns} locale={locale} />
           </div>
         )}

@@ -72,7 +72,7 @@ export async function buildMetadata({
   cta2,
 }: BuildMetadataOptions): Promise<Metadata> {
   const globalData = await getGlobalSettings(locale);
-  const siteName = globalData?.siteName || "Shuru";
+  const siteName = globalData?.siteName || "SHURU";
 
   // Strip leading and trailing slashes for clean prefix matching
   const cleanPath = path.replace(/^\/|\/$/g, "");

@@ -52,7 +52,7 @@ export function DynamicBreadcrumb({ locale }: DynamicBreadcrumbProps) {
     'services': { en: 'Services', ar: 'الخدمات' },
     'methodology': { en: 'Methodology', ar: 'المنهجية' },
     'solutions': { en: 'Solutions', ar: 'الحلول' },
-    'shuru': { en: 'Shuru', ar: 'شروع' },
+    'shuru': { en: 'SHURU', ar: 'شروع' },
     'company-profile': { en: 'Company Profile', ar: 'الملف التعريفي' },
     'terms': { en: 'Terms & Conditions', ar: 'الشروط والأحكام' },
     'privacy': { en: 'Privacy Policy', ar: 'سياسة الخصوصية' },

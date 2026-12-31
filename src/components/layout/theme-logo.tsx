@@ -30,7 +30,7 @@ export function ThemeLogo({
 }: ThemeLogoProps) {
   // If neither logo is available, render a text fallback.
   if (!lightLogoUrl && !darkLogoUrl) {
-    return <span className="text-lg font-semibold tracking-wide">Shuru</span>;
+    return <span className="text-lg font-semibold tracking-wide">SHURU</span>;
   }
 
   // If only one logo is provided, use it for both themes.

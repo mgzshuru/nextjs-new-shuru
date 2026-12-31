@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props) {
   const isAr = locale === "ar";
   const defaultTitle = isAr
     ? "الخدمات الاستشارية والتنفيذية | شروع"
-    : "Consulting & Execution Services | Shuru";
+    : "Consulting & Execution Services | SHURU";
   const defaultDesc = isAr
     ? "منظومة متكاملة من الخدمات الاستشارية والتنفيذية في الجودة، الاستراتيجية، إدارة المشاريع PMO، التحول الرقمي، وإدارة التغيير."
     : "Integrated consulting and execution services in quality excellence, strategic planning, PMO, digital transformation, and change management.";

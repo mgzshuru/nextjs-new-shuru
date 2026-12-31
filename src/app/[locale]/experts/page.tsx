@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: ExpertsPageProps): Promise<Me
   const isAr = locale === "ar";
   const defaultTitle = isAr
     ? "شبكة الخبراء والمستشارين التنفيذيين | شروع"
-    : "Network of Senior Experts & Advisors | Shuru";
+    : "Network of Senior Experts & Advisors | SHURU";
   const defaultDesc = isAr
     ? "نخبة من المستشارين والخبراء التنفيذيين المتخصصين في قيادة التحول، وبناء مكاتب إدارة المشاريع PMO، والحوكمة، والذكاء المؤسسي."
     : "A premier network of executive consultants and subject matter experts specializing in transformation leadership, PMO, and governance.";
