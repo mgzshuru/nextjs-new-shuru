@@ -56,7 +56,7 @@ export function JourneySection() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl text-center mb-12 sm:mb-16">
           <span className="text-xs font-bold uppercase tracking-wider text-primary bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
-            {isAr ? 'منهجية شروع' : 'Shuru Methodology'}
+            {isAr ? 'منهجية شروع' : 'SHURU Methodology'}
           </span>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-foreground mt-4">
             {isAr ? 'رحلة العمل: من الفكرة إلى الأثر المستدام' : 'Our Work Journey: From Concept to Impact'}
