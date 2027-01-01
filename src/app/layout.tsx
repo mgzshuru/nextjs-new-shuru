@@ -109,6 +109,19 @@ export default async function RootLayout({
   const requestedLocale = await getLocale();
   const locale: Locale = isLocale(requestedLocale) ? requestedLocale : defaultLocale;
   const messages = await getMessages();
+  const organizationJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    name: "SHURU | شروع",
+    legalName: "SHURU ALARABIAH COMPANY",
+    url: siteUrl,
+    email: "info@shuru.sa",
+    telephone: "+966580121986",
+    address: { "@type": "PostalAddress", streetAddress: "7584 King Abdulaziz Road, Office 90-4, First Floor", addressLocality: "Riyadh", postalCode: "13513-5186", addressCountry: "SA" },
+    areaServed: "SA",
+    sameAs: ["https://www.linkedin.com/company/shurusa", "https://www.instagram.com/shurumag", "https://x.com/shurumag", "https://www.youtube.com/@SHURUmag"],
+    knowsAbout: ["Strategy execution", "PMO", "Governance", "Institutional transformation", "Knowledge management"],
+  };
 
   return (
     <html lang={locale} dir={getDirection(locale)} suppressHydrationWarning>
@@ -116,6 +129,7 @@ export default async function RootLayout({
         suppressHydrationWarning
         className={`${fontSans.variable} ${fontMono.variable} antialiased min-h-dvh flex flex-col`}
       >
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
