@@ -59,7 +59,7 @@ export default async function DynamicPage({ params }: Props) {
   return (
     <main>
       <BreadcrumbTitleSetter path={`/${locale}/${slug}`} title={page.title} />
-      <PageContent page={page} locale={locale} testimonials={testimonials} />
+      <PageContent page={page} locale={locale} testimonials={testimonials} compact={slug === "about"} />
     </main>
   );
 }
