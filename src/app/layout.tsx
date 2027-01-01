@@ -58,7 +58,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(siteUrl),
     title: {
       default: siteName,
-      template: `%s | ${siteName}`,
+      template: `%s | SHURU`,
     },
     description,
     keywords: keywords,
