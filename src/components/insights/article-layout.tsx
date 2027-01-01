@@ -46,7 +46,7 @@ export function ArticleLayout({
             <div className="bg-white p-6 lg:p-8 border border-neutral-200 shadow-sm rounded-xl">
               <div className="flex items-center gap-3 lg:gap-4 mb-4 lg:mb-6">
                 <div className="w-1.5 h-6 bg-primary rounded-full"></div>
-                <h3 className="text-lg lg:text-xl font-bold text-neutral-900">عن الكاتب</h3>
+                <h3 className="text-lg lg:text-xl font-bold text-neutral-900">{locale === 'ar' ? 'عن الكاتب' : 'About the author'}</h3>
               </div>
               <div className="flex items-start gap-4 lg:gap-6" dir="rtl">
                 {author.avatar?.url && (
@@ -129,7 +129,7 @@ export function ArticleLayout({
             <div className="bg-white p-6 md:p-8 border border-neutral-200 shadow-sm rounded-xl">
               <div className="flex items-center gap-3 md:gap-4 mb-4 md:mb-6">
                 <div className="w-1.5 h-6 bg-primary rounded-full"></div>
-                <h3 className="text-lg md:text-xl font-bold text-neutral-900">عن الكاتب</h3>
+                <h3 className="text-lg md:text-xl font-bold text-neutral-900">{locale === 'ar' ? 'عن الكاتب' : 'About the author'}</h3>
               </div>
               <div className="flex items-start gap-4 md:gap-6" dir="rtl">
                 {author.avatar?.url && (
