@@ -37,7 +37,7 @@ function getAudienceIcon(name?: string) {
   return iconMap[name] || <Sparkles className="h-3.5 w-3.5 text-primary" />;
 }
 
-export function HeroSection({ hero, locale }: { hero: StrapiHeroBlock; locale: Locale }) {
+export function HeroSection({ hero, locale, compact = false }: { hero: StrapiHeroBlock; locale: Locale; compact?: boolean }) {
   const isRtl = locale === 'ar';
   const Icon = isRtl ? ArrowLeft : ArrowRight;
 
@@ -54,7 +54,7 @@ export function HeroSection({ hero, locale }: { hero: StrapiHeroBlock; locale: L
   const showShowcase = hero?.showShowcase !== false && (hero?.showcaseTitle || (hero?.metrics && hero.metrics.length > 0));
 
   return (
-    <section className="relative overflow-hidden bg-background pt-12 pb-16 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-32">
+    <section className={`relative overflow-hidden bg-background ${compact ? "pt-10 pb-8 sm:pt-14 sm:pb-10 lg:pt-16 lg:pb-12" : "pt-12 pb-16 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-32"}`}>
       {/* Background gradients */}
       <div className="absolute inset-x-0 top-0 h-[700px] bg-gradient-to-b from-primary/10 via-primary/5 to-transparent dark:from-primary/20 dark:via-primary/5 pointer-events-none" />
       <div className="hidden md:block absolute top-1/4 -start-32 -z-10 h-[500px] w-[500px] rounded-full bg-primary/10 blur-[120px] opacity-40"></div>
