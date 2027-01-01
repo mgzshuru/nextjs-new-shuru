@@ -496,7 +496,7 @@ async function fetchArticleBySlug(slug: string, locale: Locale): Promise<StrapiA
   // Also normalize media inside blocks if needed, matching `normalizePage` from page.ts
   // Though wait, does normalizePage from page.ts export its normalization function? Let's check!
 
-  return article as StrapiArticleDetail;
+  if (article.author?.documentId) { const localisedAuthor = await fetchAuthor(article.author.documentId, locale).catch(() => null); if (localisedAuthor) article.author = { ...article.author, ...localisedAuthor, avatar: localisedAuthor.avatar ?? article.author.avatar }; } return article as StrapiArticleDetail;
 }
 
 export const getArticleBySlugCached = unstable_cache(
