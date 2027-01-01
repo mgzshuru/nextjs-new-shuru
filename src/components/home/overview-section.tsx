@@ -59,7 +59,7 @@ function toLocaleAwareUrl(url: string, locale: string) {
   return url === "/" ? `/${locale}` : `/${locale}${url}`;
 }
 
-export function OverviewSection({ overview }: { overview: StrapiOverviewBlock }) {
+export function OverviewSection({ overview, compact = false }: { overview: StrapiOverviewBlock; compact?: boolean }) {
   const pathname = usePathname();
   const localeMatch = pathname?.match(/^\/(ar|en)/);
   const locale = localeMatch ? localeMatch[1] : 'ar';
@@ -68,7 +68,7 @@ export function OverviewSection({ overview }: { overview: StrapiOverviewBlock })
   const cards = overview.cards || [];
 
   return (
-    <section id="solutions" className="py-16 sm:py-24 lg:py-28 bg-accent/5 relative overflow-hidden">
+    <section id="solutions" className={`${compact ? "py-10 sm:py-12 lg:py-14" : "py-16 sm:py-24 lg:py-28"} bg-accent/5 relative overflow-hidden`}>
       <div className="absolute inset-0 bg-grid-slate-100/[0.04] dark:bg-grid-slate-900/[0.04] bg-[size:20px_20px]"></div>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="mx-auto max-w-3xl text-center">
