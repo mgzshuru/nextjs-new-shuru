@@ -6,15 +6,16 @@ interface ChallengesSectionProps {
   title: string;
   introText?: string;
   challenges: StrapiChallengeCard[];
+  compact?: boolean;
 }
 
-export function ChallengesSection({ title, introText, challenges }: ChallengesSectionProps) {
+export function ChallengesSection({ title, introText, challenges, compact = false }: ChallengesSectionProps) {
   const t = useTranslations("shared.challengesSection");
 
   return (
-    <section className="py-24 bg-gradient-to-b from-background to-muted/20 overflow-hidden relative">
+    <section className={`${compact ? "py-10 sm:py-12" : "py-24"} bg-gradient-to-b from-background to-muted/20 overflow-hidden relative`}>
       <div className="container mx-auto px-4 md:px-6">
-        <div className="text-center mb-20 space-y-4">
+        <div className={`text-center ${compact ? "mb-10" : "mb-20"} space-y-4`}>
           <h2
             className="text-4xl md:text-5xl font-bold tracking-tight text-foreground"
           >

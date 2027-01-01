@@ -9,11 +9,13 @@ export function PageContent({
   locale,
   testimonials = [],
   services = [],
+  compact = false,
 }: {
   page: StrapiPageEntry;
   locale: Locale;
   testimonials?: StrapiTestimonial[];
   services?: StrapiServiceEntry[];
+  compact?: boolean;
 }) {
   return (
     <>
@@ -24,6 +26,7 @@ export function PageContent({
           locale={locale}
           testimonials={testimonials}
           services={services}
+          compact={compact}
         />
       ))}
     </>

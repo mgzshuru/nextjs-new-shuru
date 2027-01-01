@@ -55,15 +55,17 @@ export function BlockRenderer({
   locale,
   testimonials = [],
   services = [],
+  compact = false,
 }: {
   block: StrapiPageBlock;
   locale: Locale;
   testimonials?: StrapiTestimonial[];
   services?: StrapiServiceEntry[];
+  compact?: boolean;
 }) {
   switch (block.__component) {
     case "home.hero":
-      return <HeroSection hero={block} locale={locale} />;
+      return <HeroSection hero={block} locale={locale} compact={compact} />;
 
     case "shared.services-section":
       return (
@@ -77,7 +79,7 @@ export function BlockRenderer({
       );
 
     case "home.overview":
-      return <OverviewSection overview={block} />;
+      return <OverviewSection overview={block} compact={compact} />;
 
     case "home.value":
       return <ValueSection value={block} />;
@@ -89,7 +91,7 @@ export function BlockRenderer({
       return <TestimonialsSection section={block} testimonials={testimonials} />;
 
     case "home.cta-footer":
-      return <CtaFooterSection cta={block} locale={locale} />;
+      return <CtaFooterSection cta={block} locale={locale} compact={compact} />;
 
     case "shared.challenges-section":
       return (
@@ -97,6 +99,7 @@ export function BlockRenderer({
           title={block.title}
           introText={block.introText}
           challenges={block.challenges}
+          compact={compact}
         />
       );
 
