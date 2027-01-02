@@ -5,7 +5,7 @@ import { questionCount } from "@/lib/assessment/types";
 import { buildMetadata } from "@/lib/seo";
 import { type Locale, isLocale, defaultLocale } from "@/lib/i18n";
 
-// Staging: not linked from navigation, noindex until approved for launch.
+
 // Always dynamic: a CMS tombstone (active=false) must hide a model on the
 // next request, never serve a statically baked bundled copy.
 export const dynamic = "force-dynamic";
@@ -24,7 +24,7 @@ export async function generateMetadata({
     description: ar
       ? "تقييمات ذاتية استرشادية لنضج تنفيذ الاستراتيجية ومكتب إدارة المشاريع وحوكمة القرار وجاهزية التميز المؤسسي."
       : "Indicative self-assessments for strategy execution, PMO maturity, decision governance and institutional excellence readiness.",
-    noIndex: true,
+  
   });
 }
 
