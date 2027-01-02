@@ -90,7 +90,7 @@ export function DynamicBreadcrumb({ locale }: DynamicBreadcrumbProps) {
   };
 
   return (
-    <div className="container mx-auto px-4 py-4 mt-top">
+    <div className="container mx-auto px-4 py-4 mt-top print:hidden">
       <Breadcrumb dir={isRtl ? 'rtl' : 'ltr'}>
         <BreadcrumbList>
           {/* Home Link */}
