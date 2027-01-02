@@ -60,6 +60,24 @@ const getLinkProps = (openInNewTab: boolean) =>
     }
     : {};
 
+
+// SHURU Assessment Center: shown in main + side menus (both locales).
+// Injected in code so it appears even before a CMS menu entry exists;
+// skipped if CMS already provides an /assessments item.
+const assessmentNavItem = (locale: Locale): HeaderMenuItem => ({
+  label: locale === "ar" ? "مركز التقييم" : "Assessment Center",
+  url: "/assessments",
+  openInNewTab: false,
+  order: 999,
+  onHeader: true,
+  onSideBar: true,
+  subItems: [],
+});
+const withAssessmentItem = (items: HeaderMenuItem[], locale: Locale) =>
+  items.some((i) => i.url.replace(/^\/(ar|en)/, "") === "/assessments")
+    ? items
+    : [...items, assessmentNavItem(locale)];
+
 export function HeaderNavigation({
   locale,
   items,
@@ -81,10 +99,10 @@ export function HeaderNavigation({
 
   const headerItems = useMemo(
     () =>
-      items
+      withAssessmentItem(items, locale)
         .filter((item) => item.onHeader)
         .sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
-    [items]
+    [items, locale]
   );
 
   useEffect(() => {
@@ -201,7 +219,7 @@ export function HeaderNavigation({
             </Button>
           </div>
 
-          <div className="flex items-center justify-center pb-1 sm:pb-2" aria-label="SHURU logo">
+          <div className="flex items-center justify-center pb-1 sm:pb-2" aria-label="Shuru logo">
             <Link href={`/${locale}`} className="inline-flex items-center justify-center">
               <ThemeLogo
                 lightLogoUrl={lightLogoUrl}
