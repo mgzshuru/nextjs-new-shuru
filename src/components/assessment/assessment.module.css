@@ -160,3 +160,37 @@
 :global(.dark) .dim-icon{background:#1d2b3a;color:#9fd8d4}
 :global(.dark) .language{background:var(--card);color:var(--foreground)}
 @media print{:global(.dark) .root{--paper:#fff;--ink:#171c36;--muted:#626a7a;--line:#dde4e7;background:#fff;color:#171c36}}
+
+/* ===== Logo as supplied (whole file, never cropped) + zoom overflow =====
+   The official logo file is square with its own artboard; display it
+   whole with object-fit:contain. No overflow:hidden clipping, no
+   oversized centred image, no aspect distortion. */
+.brand-logo,.print-logo,.print-running-logo{overflow:visible;background:#fff}
+.brand-logo{width:72px;height:72px}
+.brand-logo img,.print-logo img,.print-running-logo img{position:static;transform:none;width:100%;height:100%;max-width:100%;object-fit:contain;display:block}
+@media(max-width:650px){.brand-logo{width:64px;height:64px}}
+@media print{
+ .print-logo{width:23mm;height:23mm}
+ .print-running-logo{width:16mm;height:16mm}
+}
+.result-logo{display:none!important}
+/* Zoom / narrow viewport: nothing may force horizontal overflow or a
+   blank off-screen result. */
+.root{overflow-x:clip;max-width:100%}
+.root img{max-width:100%}
+.wrap,.header-inner{width:100%}
+.hero-grid>*,.quiz-grid>*,.score-grid>*,.rec-grid>*,.dimension-grid>*,.catalog-grid>*{min-width:0}
+.root h1,.root h2,.root h3,.root p,.root td,.root th{overflow-wrap:anywhere}
+.root table{min-width:0}
+.gap-table{overflow-x:auto;max-width:100%}
+.score-main{flex-wrap:wrap}
+.ring{flex:0 1 146px;min-width:110px}
+.levels-strip{flex-wrap:wrap}
+.levels-strip div{min-width:52px}
+.catalog-stats li{min-width:0;flex:1 1 140px}
+.actions>*{max-width:100%}
+@media(max-width:650px){
+ .score-main{flex-direction:column;align-items:flex-start}
+ .dimension-grid{grid-template-columns:1fr}
+ .ladder-row{grid-template-columns:22px minmax(0,1fr) 84px}
+}

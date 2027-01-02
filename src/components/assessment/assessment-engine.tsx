@@ -104,8 +104,11 @@ export function AssessmentEngine({
   const [reportEmail, setReportEmail] = useState("");
   const [reportName, setReportName] = useState("");
   const [reportConsent, setReportConsent] = useState(false);
-  // Separate OPTIONAL consent for SHURU to follow up; off by default.
-  const [contactConsent, setContactConsent] = useState(false);
+  // One idempotency key per report form: retries/double-clicks reuse it,
+  // and the server sends at most one e-mail per key.
+  const [reportKey] = useState(() =>
+    typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : "",
+  );
   const [reportHoneypot, setReportHoneypot] = useState("");
   const [reportState, setReportState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [reportError, setReportError] = useState("");
@@ -202,7 +205,9 @@ export function AssessmentEngine({
 
   const goto = (s: Screen) => {
     setScreen(s);
-    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    requestAnimationFrame(() =>
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior }),
+    );
   };
 
   const focusQuestion = useCallback(() => {
@@ -294,7 +299,7 @@ export function AssessmentEngine({
         email,
         name: reportName.trim() || undefined,
         consent: reportConsent,
-        contactConsent,
+        idempotencyKey: reportKey || undefined,
         locale,
         modelSlug: model.slug,
         answers: answers as number[],
@@ -357,14 +362,14 @@ export function AssessmentEngine({
                   <button
                     className={styles.primary}
                     onClick={() => {
-                      if (count === TOTAL) goto("results");
+                      if (complete) goto("results");
                       else {
-                        setStep(answers.findIndex((v) => v === null));
+                        setStep(Math.max(0, answers.findIndex((v) => v === null)));
                         goto("quiz");
                       }
                     }}
                   >
-                    {count === TOTAL
+                    {complete
                       ? t("عرض نتيجتي", "View my results")
                       : count > 0
                         ? t("متابعة التقييم", "Resume assessment")
@@ -540,7 +545,7 @@ export function AssessmentEngine({
                     />
                   ))}
                 </div>
-                {count === TOTAL ? (
+                {complete ? (
                   <button className={styles.primary} onClick={() => goto("results")}>
                     {t("العودة للتقرير", "Return to report")}
                   </button>
@@ -563,15 +568,15 @@ export function AssessmentEngine({
               (public/shuru-logo.svg, byte-identical copy of the supplied
               brand vector), model name/version, assessment date,
               methodology and indicative disclaimer. Hidden on screen. */}
-          <span className={styles["print-running-logo"]} aria-hidden="true"><Image src="https://shuru-bkt.s3.eu-west-3.amazonaws.com/IMG_8220_3000ef617d.png" alt="SHURU" width={180} height={90} unoptimized /></span>
+          <span className={styles["print-running-logo"]} aria-hidden="true"><Image src="/shuru-logo.svg" alt="SHURU" width={180} height={180} unoptimized /></span>
           <div className={`${styles.wrap} ${styles["print-header"]}`} aria-hidden="true">
             <div className={styles["print-header-top"]}>
               <span className={styles["print-logo"]}>
                 <Image
-                  src="https://shuru-bkt.s3.eu-west-3.amazonaws.com/IMG_8220_3000ef617d.png"
+                  src="/shuru-logo.svg"
                   alt=""
                   width={180}
-                  height={90}
+                  height={180}
                   unoptimized
                   loading="eager"
                 />
@@ -599,7 +604,6 @@ export function AssessmentEngine({
           <section className={styles["result-head"]}>
             <div className={styles.wrap}>
               <div>
-                
                 <div className={styles.eyebrow}>SHURU · ASSESSMENT CENTER</div>
                 <h1>{txt(model.title)}</h1>
                 <p>{t("ملخص ذاتي استرشادي مبني على إجاباتك.", "Indicative self-assessment based on your responses.")}</p>
@@ -852,19 +856,6 @@ export function AssessmentEngine({
                         {t(
                           "أوافق على إرسال التقرير المفصل مع ملف PDF إلى بريدي. تُستخدم إجاباتي لإعداد التقرير عند الإرسال فقط.",
                           "I agree to receive the detailed report with a PDF attached by e-mail. My answers are used to prepare the report when I submit.",
-                        )}
-                      </span>
-                    </label>
-                    <label className={styles["report-consent"]}>
-                      <input
-                        type="checkbox"
-                        checked={contactConsent}
-                        onChange={(e) => setContactConsent(e.target.checked)}
-                      />
-                      <span>
-                        {t(
-                          "اختياري: أوافق على تواصل شروع معي بخصوص نتيجتي. بدونه يصلك التقرير فقط ولا يتواصل معك أحد.",
-                          "Optional: I agree to SHURU following up about my result. Without it, you only receive the report and nobody contacts you.",
                         )}
                       </span>
                     </label>
