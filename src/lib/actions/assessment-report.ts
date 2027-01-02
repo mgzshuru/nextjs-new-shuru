@@ -172,7 +172,7 @@ async function doSend(
     console.error("Assessment report PDF generation failed:", error);
     return { success: false, error: "send_failed" };
   }
-  const logoPath = path.join(process.cwd(), "public", "shuru-logo.png");
+  const logoPath = path.join(process.cwd(), "public", "shuru-logo.jpg");
   const report = buildReportEmail({
     model,
     result,
@@ -211,7 +211,7 @@ async function doSend(
         ...(fs.existsSync(logoPath)
           ? [
               {
-                filename: "shuru-logo.png",
+                filename: "shuru-logo.jpg",
                 path: logoPath,
                 cid: "shuru-logo",
                 contentType: "image/png",
