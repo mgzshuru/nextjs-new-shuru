@@ -19,7 +19,7 @@
 /* Screen: print header never shows. Print: it replaces the navy result
    head and the site chrome, so the PDF carries the original SHURU logo,
    model name/version, assessment date, methodology and disclaimer. */
-.print-header{display:none}.brand-logo,.print-logo,.print-running-logo{background:#141936!important;border-radius:10px;padding:6px 10px}.brand-logo{width:180px!important;height:64px!important;display:flex!important;align-items:center}.brand-logo img,.print-logo img,.print-running-logo img{width:100%!important;height:auto!important;max-width:100%!important;position:static!important;transform:none!important;object-fit:contain}
+.print-header{display:none}
 @media (prefers-reduced-motion:reduce){
  .root *,.root *::before,.root *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
@@ -49,3 +49,60 @@
 @media print{.print-running-logo{display:block;position:fixed;top:0;inset-inline-start:0;width:32mm;height:16mm;overflow:hidden;z-index:10}.print-running-logo img{width:58mm;height:58mm;max-width:none;position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%)}}
 
 .root,.root p,.root h1,.root h2,.root h3{text-align:start!important}.root .levels-strip div,.root .bar-label span,.root .dim-nav .nav-name{overflow-wrap:anywhere;white-space:normal}.print-logo img,.print-running-logo img{object-fit:contain}
+
+/* ===== 2027-01-02 design polish: catalog, hero, result, logo ===== */
+.catalog-hero{background:radial-gradient(720px 340px at 85% -10%,#3fa7a355,transparent 60%),radial-gradient(560px 300px at 8% 115%,#3fa7a333,transparent 60%),linear-gradient(150deg,#1b2247,#141936 58%,#10142c);color:#fff;padding:64px 0 56px;overflow:hidden}
+.catalog-hero h1{font-size:clamp(2rem,4.4vw,3.4rem);max-width:760px}
+.catalog-lede{color:#d5d9e8;font-size:18px;line-height:1.9;max-width:720px;margin-top:18px}
+.catalog-stats{list-style:none;display:flex;flex-wrap:wrap;gap:14px;margin:32px 0 0;padding:0}
+.catalog-stats li{background:#ffffff10;border:1px solid #ffffff26;border-radius:14px;padding:14px 20px;display:flex;flex-direction:column;gap:2px;min-width:150px}
+.catalog-stats strong{font-size:22px;color:#fff;line-height:1.2}
+.catalog-stats span{font-size:13px;color:#b9bed4}
+.catalog-body{padding:48px 0 64px;background:linear-gradient(180deg,#eef3f4,var(--paper) 220px)}
+.catalog-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.model-card{position:relative;background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:14px;overflow:hidden;box-shadow:0 6px 24px #17273e0a;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.model-card::before{content:"";position:absolute;inset-inline:0;top:0;height:4px;background:linear-gradient(90deg,var(--teal),#86d2ce)}
+.model-card:hover{transform:translateY(-4px);border-color:#9fd3d0;box-shadow:0 18px 40px #17273e14}
+.model-card-top{display:flex;align-items:center;justify-content:space-between}
+.model-index{font-size:13px;font-weight:800;letter-spacing:.12em;color:var(--teal-text);background:#e4f4f3;border-radius:999px;padding:5px 12px}
+.model-time{font-size:13px;font-weight:700;color:var(--muted)}
+.model-card h3{font-size:22px;color:var(--navy);line-height:1.45}
+.model-desc{color:var(--muted);line-height:1.85;flex:1}
+.model-dims{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}
+.model-dims li{font-size:13px;font-weight:600;color:#185c5a;background:#eef7f6;border:1px solid #d7ecea;border-radius:999px;padding:5px 12px;line-height:1.5}
+.model-meta{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
+.model-meta strong{color:var(--navy)}
+.model-cta{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--navy);color:#fff;font-weight:700;border-radius:12px;padding:14px 20px;text-decoration:none;min-height:52px;transition:background .2s ease}
+.model-cta:hover{background:var(--teal-dark)}
+.model-arrow{font-size:18px;line-height:1;transition:transform .2s ease}
+.model-card:hover .model-arrow{transform:translateX(-3px)}
+.root[dir="ltr"] .model-card:hover .model-arrow{transform:translateX(3px)}
+/* Model hero: same navy identity, softer depth */
+.hero{background:radial-gradient(720px 340px at 85% -10%,#3fa7a355,transparent 60%),radial-gradient(560px 300px at 8% 115%,#3fa7a333,transparent 60%),linear-gradient(150deg,#1b2247,#141936 58%,#10142c)}
+.dim-card{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;box-shadow:0 4px 18px #17273e08}
+.dim-card:hover{transform:translateY(-3px);border-color:#9fd3d0;box-shadow:0 14px 32px #17273e12}
+.question-card{box-shadow:0 14px 40px #17273e10;border-radius:22px}
+.option{border-radius:14px}
+.panel{box-shadow:0 8px 28px #17273e0a;border-radius:20px}
+.rec-card{box-shadow:0 6px 22px #17273e08;border-radius:18px}
+/* Result header + logo: clip the square artboard, never stretch the mark */
+.result-head{background:radial-gradient(640px 300px at 88% -20%,#3fa7a34d,transparent 60%),linear-gradient(150deg,#1b2247,#141936 60%,#10142c);padding:40px 0 44px}
+.result-logo{display:inline-block;position:relative;width:168px;height:84px;overflow:hidden;background:#fff;border-radius:14px;margin-bottom:18px;box-shadow:0 10px 28px #00000033}
+.result-logo img{width:300px;height:300px;max-width:none;position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);display:block}
+.result-head .eyebrow{margin-bottom:12px}
+@media(max-width:900px){.catalog-grid{grid-template-columns:1fr}}
+@media(max-width:650px){
+ .catalog-hero{padding:40px 0 36px}.catalog-lede{font-size:16px}
+ .catalog-stats li{min-width:0;flex:1 1 30%;padding:12px 14px}.catalog-stats strong{font-size:18px}
+ .catalog-body{padding:34px 0 48px}.model-card{padding:22px;border-radius:18px}.model-card h3{font-size:20px}
+ .result-logo{width:140px;height:70px}.result-logo img{width:250px;height:250px}
+ .result-head .actions{width:100%}.result-head .actions>*{flex:1}
+}
+@media print{
+ .catalog-hero,.catalog-body{background:#fff}
+ .print-logo{width:42mm;height:21mm;background:#fff}
+ .print-logo img{width:74mm;height:74mm;object-fit:fill}
+ .print-running-logo{width:28mm;height:14mm;background:#fff}
+ .print-running-logo img{width:50mm;height:50mm;object-fit:fill}
+ .panel,.rec-card,.model-card{box-shadow:none}
+}
