@@ -1,0 +1,145 @@
+"use server";
+
+// Send the detailed assessment report by e-mail, after the result.
+// No registration before starting: the assessment itself stays local;
+// answers reach the server only when the user submits this form with
+// explicit consent. The result is recomputed server-side from the
+// authoritative model (CMS/bundled catalog) — client scores are ignored.
+import nodemailer from "nodemailer";
+import { headers } from "next/headers";
+import { evaluate, isComplete } from "@/lib/assessment/calc";
+import { buildReportEmail, isValidEmail, type ReportLocale } from "@/lib/assessment/report-email";
+import { getAssessmentModel } from "@/lib/assessment/strapi";
+import { resolveLevels } from "@/lib/assessment/types";
+
+export type AssessmentReportResult =
+  | { success: true }
+  | {
+      success: false;
+      error:
+        | "invalid_email"
+        | "consent_required"
+        | "invalid_request"
+        | "model_unavailable"
+        | "incomplete_answers"
+        | "rate_limited"
+        | "smtp_unavailable"
+        | "send_failed";
+    };
+
+// In-process rate limits (per instance): enough to stop form abuse /
+// duplicate-click storms without a new dependency or store.
+const HOUR = 60 * 60 * 1000;
+const hits = new Map<string, number[]>();
+
+function rateLimited(key: string, limit: number, now: number): boolean {
+  const recent = (hits.get(key) ?? []).filter((at) => now - at < HOUR);
+  if (recent.length >= limit) {
+    hits.set(key, recent);
+    return true;
+  }
+  recent.push(now);
+  hits.set(key, recent);
+  if (hits.size > 5000) {
+    for (const [k, v] of hits) if (v.every((at) => now - at >= HOUR)) hits.delete(k);
+  }
+  return false;
+}
+
+export async function sendAssessmentReport(data: {
+  email: string;
+  name?: string;
+  consent: boolean;
+  locale: ReportLocale;
+  modelSlug: string;
+  answers: number[];
+  /** Honeypot: real users leave this empty. */
+  website?: string;
+}): Promise<AssessmentReportResult> {
+  // Bots that fill the honeypot get a quiet success and no e-mail.
+  if (data.website) return { success: true };
+  if (data.consent !== true) return { success: false, error: "consent_required" };
+  if (!isValidEmail(data.email)) return { success: false, error: "invalid_email" };
+  const email = data.email.trim().toLowerCase();
+  const name =
+    typeof data.name === "string" && !/[\r\n]/.test(data.name)
+      ? data.name.trim().slice(0, 80) || undefined
+      : undefined;
+  if (data.locale !== "ar" && data.locale !== "en") {
+    return { success: false, error: "invalid_request" };
+  }
+  if (typeof data.modelSlug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(data.modelSlug)) {
+    return { success: false, error: "invalid_request" };
+  }
+  if (
+    !Array.isArray(data.answers) ||
+    data.answers.length === 0 ||
+    data.answers.length > 200 ||
+    !data.answers.every((v) => Number.isInteger(v))
+  ) {
+    return { success: false, error: "invalid_request" };
+  }
+
+  const now = Date.now();
+  const forwarded = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim();
+  if (rateLimited(`email:${email}`, 3, now) || (forwarded && rateLimited(`ip:${forwarded}`, 10, now))) {
+    return { success: false, error: "rate_limited" };
+  }
+
+  const model = await getAssessmentModel(data.modelSlug);
+  if (!model) return { success: false, error: "model_unavailable" };
+  const levelCount = resolveLevels(model).length;
+  if (!isComplete(data.answers, model.dimensions, levelCount)) {
+    return { success: false, error: "incomplete_answers" };
+  }
+  const result = evaluate(data.answers, model.dimensions, levelCount);
+
+  // Same SMTP configuration pattern as the existing site actions
+  // (consultation/contact/request-info).
+  const smtpHost = process.env.SMTP_HOST;
+  const smtpPort = Number(process.env.SMTP_PORT) || 587;
+  const smtpUser = process.env.SMTP_USERNAME || process.env.SMTP_USER || "";
+  let smtpPass = process.env.SMTP_PASSWORD || process.env.SMTP_PASS || "";
+  if (smtpPass.startsWith('"') && smtpPass.endsWith('"')) smtpPass = smtpPass.slice(1, -1);
+  if (!smtpHost || !smtpUser || !smtpPass) {
+    console.error("Assessment report: SMTP is not configured");
+    return { success: false, error: "smtp_unavailable" };
+  }
+
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://shuru.sa";
+  const report = buildReportEmail({
+    model,
+    result,
+    locale: data.locale,
+    name,
+    siteUrl,
+    date: new Date(),
+  });
+
+  try {
+    const transporter = nodemailer.createTransport({
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpPort === 465 || process.env.SMTP_PORT === "465",
+      auth: { user: smtpUser, pass: smtpPass },
+      tls: { rejectUnauthorized: false },
+    });
+    await transporter.sendMail({
+      // "from" must be the authenticated SMTP user (Hostinger rejects
+      // spoofed senders); replies go to the SHURU inbox.
+      from: `"SHURU | شروع" <${smtpUser}>`,
+      to: email,
+      // Lead copy: the consent text covers SHURU following up on the
+      // result, so the team receives the same report the user asked for.
+      bcc: "info@shuru.sa",
+      replyTo: "info@shuru.sa",
+      subject: report.subject,
+      text: report.text,
+      html: report.html,
+    });
+    return { success: true };
+  } catch (error) {
+    console.error("Assessment report send failed:", error);
+    return { success: false, error: "send_failed" };
+  }
+}

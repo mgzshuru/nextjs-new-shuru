@@ -49,8 +49,8 @@ export default async function AssessmentsPage({
           <h1>{t("مركز التقييم المؤسسي", "Institutional Assessment Center")}</h1>
           <p className={styles["catalog-lede"]}>
             {t(
-              "قيّم نضج مؤسستك في دقائق: نتائج فورية، تحليل فجوات واضح، وخارطة تحسين عملية 30/60/90 يومًا — دون تسجيل، وإجاباتك تبقى في متصفحك فقط.",
-              "Assess your organisation's maturity in minutes: instant results, a clear gap analysis and a practical 30/60/90-day improvement roadmap — no sign-up, and your answers stay in your browser only.",
+              "قيّم نضج مؤسستك في دقائق: نتائج فورية، تحليل فجوات واضح، وخارطة تحسين عملية 30/60/90 يومًا — دون تسجيل، مع خيار إرسال التقرير المفصل إلى بريدك بعد النتيجة.",
+              "Assess your organisation's maturity in minutes: instant results, a clear gap analysis and a practical 30/60/90-day improvement roadmap — no sign-up, with the option to e-mail yourself the detailed report after the result.",
             )}
           </p>
           <ul className={styles["catalog-stats"]}>
@@ -138,8 +138,8 @@ export default async function AssessmentsPage({
             <div>
               <strong>{t("تنبيه منهجي:", "Methodology note:")}</strong>{" "}
               {t(
-                "هذه تقييمات ذاتية استرشادية لأغراض التوعية والتخطيط الأولي، وليست اعتمادًا أو شهادة أو مقارنة معيارية. لا تُرسل إجاباتك إلى شروع ولا تُحفظ إلا محليًا في متصفحك.",
-                "These are indicative self-assessments for awareness and initial planning — not accreditation, certification or a benchmark. Your answers are never sent to SHURU and are stored only locally in your browser.",
+                "هذه تقييمات ذاتية استرشادية لأغراض التوعية والتخطيط الأولي، وليست اعتمادًا أو شهادة أو مقارنة معيارية. تُحفظ إجاباتك محليًا في متصفحك، ولا تُرسل إلى شروع إلا إذا طلبت التقرير المفصل بالبريد بعد النتيجة ووافقت على ذلك.",
+                "These are indicative self-assessments for awareness and initial planning — not accreditation, certification or a benchmark. Your answers are stored locally in your browser and are sent to SHURU only if you request the detailed report by e-mail after the result and consent to it.",
               )}
             </div>
           </div>
