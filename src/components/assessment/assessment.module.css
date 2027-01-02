@@ -19,7 +19,7 @@
 /* Screen: print header never shows. Print: it replaces the navy result
    head and the site chrome, so the PDF carries the original SHURU logo,
    model name/version, assessment date, methodology and disclaimer. */
-.print-header{display:none}.result-logo,.brand-logo,.print-logo,.print-running-logo{background:#141936!important;border-radius:10px;padding:8px 12px}.result-logo{width:230px!important;height:auto!important;display:flex!important;align-items:center}.result-logo img,.brand-logo img,.print-logo img,.print-running-logo img{width:100%!important;height:auto!important;max-width:100%!important;position:static!important;transform:none!important;object-fit:contain!important}
+.print-header{display:none}
 @media (prefers-reduced-motion:reduce){
  .root *,.root *::before,.root *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
@@ -106,3 +106,57 @@
  .print-running-logo img{width:50mm;height:50mm;object-fit:fill}
  .panel,.rec-card,.model-card{box-shadow:none}
 }
+
+/* Detailed report by e-mail (after the result; no registration to start) */
+.report-email h2{margin-bottom:8px}
+.report-email>p{color:var(--muted);margin-bottom:18px;max-width:720px}
+.report-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.report-fields label{display:flex;flex-direction:column;gap:7px;font-weight:700;font-size:14px;color:var(--navy)}
+.report-fields input{font:inherit;font-weight:400;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);min-height:50px;width:100%}
+.report-fields input:focus-visible{outline:3px solid var(--teal-text);outline-offset:2px;border-color:var(--teal)}
+.report-consent{display:flex;gap:11px;align-items:flex-start;font-size:14px;color:var(--muted);margin-bottom:16px;cursor:pointer;max-width:760px}
+.report-consent input{width:20px;height:20px;flex:0 0 20px;margin-top:3px;accent-color:var(--teal-dark)}
+.honeypot{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
+.report-status-ok{background:#e2f4ef;border:1px solid #bfe3da;color:#185c5a;border-radius:12px;padding:14px 16px;font-weight:700}
+.report-status-error{background:#fdf0ec;border:1px solid #f0cfc4;color:#8a3b25;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-weight:700}
+@media(max-width:650px){.report-fields{grid-template-columns:1fr}.report-email .primary{width:100%}}
+@media print{.report-email{display:none!important}}
+
+/* ===== Theme support + start-button text fix (2027-01-02) ===== */
+/* .root a{color:inherit} outranked .model-cta/.primary, making the
+   start-button text ink-on-navy (invisible). Anchor CTAs keep their
+   designed foreground in both themes. */
+.root a.model-cta{color:#fff}
+.root a.model-cta:hover{color:#fff}
+.root a.primary{color:var(--navy)}
+.root a.secondary{color:var(--navy)}
+/* Dark theme: follow the site .dark class (next-themes). Navy hero /
+   result head stay navy in both themes by design. */
+:global(.dark) .root{--paper:var(--background);--ink:var(--foreground);--muted:var(--muted-foreground);--line:var(--border);--white:var(--card);background:var(--background);color:var(--foreground)}
+:global(.dark) .catalog-body{background:linear-gradient(180deg,#1a2040,var(--background) 220px)}
+:global(.dark) .model-card,:global(.dark) .panel,:global(.dark) .dim-card,:global(.dark) .note,:global(.dark) .sidebar,:global(.dark) .question-card,:global(.dark) .rec-card,:global(.dark) .method,:global(.dark) .gap-table,:global(.dark) .header{background:var(--card);color:var(--foreground)}
+:global(.dark) .model-card h3,:global(.dark) .dim-card h3,:global(.dark) .score-info h3,:global(.dark) .ring-inner strong,:global(.dark) .model-meta strong,:global(.dark) .note strong,:global(.dark) .report-fields label,:global(.dark) .section-heading h2{color:var(--foreground)}
+:global(.dark) .model-dims li{background:#1d2b3a;border-color:#2c4a52;color:#9fd8d4}
+:global(.dark) .model-index{background:#1d2b3a;color:#9fd8d4}
+:global(.dark) .secondary{background:var(--card);color:var(--foreground);border-color:var(--border)}
+:global(.dark) .root a.secondary{color:var(--foreground)}
+:global(.dark) .option{background:var(--card);color:var(--foreground)}
+:global(.dark) .option:hover{background:#232a4a}
+:global(.dark) .option.selected{background:#1d2b3a}
+:global(.dark) .dim-nav:hover{background:#232a4a}
+:global(.dark) .dim-nav.active{background:#1d2b3a;color:#9fd8d4}
+:global(.dark) .dim-nav .bubble{background:#2a3358;color:var(--foreground)}
+:global(.dark) .track,:global(.dark) .progress{background:#2a3358}
+:global(.dark) .levels-strip div{background:#2a3358;color:#c6cbe0}
+:global(.dark) .levels-strip div.current{background:var(--teal);color:var(--navy)}
+:global(.dark) .ring:before{background:var(--card)}
+:global(.dark) .root th{background:#1d2444;color:var(--muted-foreground)}
+:global(.dark) .report-fields input{background:var(--background);color:var(--foreground);border-color:var(--border)}
+:global(.dark) .report-status-ok{background:#14332e;border-color:#1f5249;color:#9fd8d4}
+:global(.dark) .report-status-error{background:#3a2019;border-color:#5c3427;color:#f0b9a4}
+:global(.dark) .risk-note{background:#33261a;border-color:#54402a;color:#e8c9a8}
+:global(.dark) .risk-note strong{color:#f0d3ae}
+:global(.dark) .level-pill{background:#1d2b3a;color:#9fd8d4}
+:global(.dark) .dim-icon{background:#1d2b3a;color:#9fd8d4}
+:global(.dark) .language{background:var(--card);color:var(--foreground)}
+@media print{:global(.dark) .root{--paper:#fff;--ink:#171c36;--muted:#626a7a;--line:#dde4e7;background:#fff;color:#171c36}}
