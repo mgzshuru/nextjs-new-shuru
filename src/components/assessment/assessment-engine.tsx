@@ -487,15 +487,15 @@ export function AssessmentEngine({
       {screen === "results" && result && (
         <>
           {/* Print/PDF-only report header (AC-06): original SHURU logo asset
-              (public/shuru-logo.svg, byte-identical copy of the supplied
+              (publichttps://shuru-media.s3.eu-west-1.amazonaws.com/Logo_shuru_01_1_2_2ee8d34ee5.png, byte-identical copy of the supplied
               brand vector), model name/version, assessment date,
               methodology and indicative disclaimer. Hidden on screen. */}
-          <span className={styles["print-running-logo"]} aria-hidden="true"><Image src="/shuru-logo.svg" alt="SHURU" width={180} height={90} unoptimized /></span>
+          <span className={styles["print-running-logo"]} aria-hidden="true"><Image src="https://shuru-media.s3.eu-west-1.amazonaws.com/Logo_shuru_01_1_2_2ee8d34ee5.png" alt="SHURU" width={180} height={90} unoptimized /></span>
           <div className={`${styles.wrap} ${styles["print-header"]}`} aria-hidden="true">
             <div className={styles["print-header-top"]}>
               <span className={styles["print-logo"]}>
                 <Image
-                  src="/shuru-logo.svg"
+                  src="https://shuru-media.s3.eu-west-1.amazonaws.com/Logo_shuru_01_1_2_2ee8d34ee5.png"
                   alt=""
                   width={180}
                   height={90}
@@ -526,7 +526,7 @@ export function AssessmentEngine({
           <section className={styles["result-head"]}>
             <div className={styles.wrap}>
               <div>
-                <Image src="/shuru-logo.svg" alt="SHURU" width={150} height={60} unoptimized style={{objectFit:"contain",background:"#fff",borderRadius:12,padding:6}} /><div className={styles.eyebrow}>SHURU · ASSESSMENT CENTER</div>
+                <Image src="https://shuru-media.s3.eu-west-1.amazonaws.com/Logo_shuru_01_1_2_2ee8d34ee5.png" alt="SHURU" width={150} height={60} unoptimized style={{objectFit:"contain",background:"#fff",borderRadius:12,padding:6}} /><div className={styles.eyebrow}>SHURU · ASSESSMENT CENTER</div>
                 <h1>{txt(model.title)}</h1>
                 <p>{t("ملخص ذاتي استرشادي مبني على إجاباتك.", "Indicative self-assessment based on your responses.")}</p>
               </div>
