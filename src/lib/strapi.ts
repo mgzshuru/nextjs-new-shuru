@@ -60,7 +60,9 @@ export type OGImageMedia = {
 const fallbackStrapiUrl = "http://localhost:1337";
 
 export const getStrapiBaseUrl = () =>
-  (process.env.NEXT_PUBLIC_STRAPI_URL || fallbackStrapiUrl).replace(/\/$/, "");
+  // Server-side calls prefer STRAPI_URL (runtime-configurable, not inlined
+  // at build time like NEXT_PUBLIC_*); client bundles only see the public var.
+  (process.env.STRAPI_URL || process.env.NEXT_PUBLIC_STRAPI_URL || fallbackStrapiUrl).replace(/\/$/, "");
 
 const getStrapiAuthToken = () =>
   process.env.STRAPI_READ_ONLY_API_TOKEN || "";
@@ -102,7 +104,7 @@ export const toAbsoluteUrl = (url: string | null | undefined) => {
     return url;
   }
 
-  return `${getStrapiBaseUrl()}${url}`;
+  return `${(process.env.NEXT_PUBLIC_STRAPI_URL || fallbackStrapiUrl).replace(/\/$/, "")}${url}`;
 };// TODO: Review back When we add S3
 
 
