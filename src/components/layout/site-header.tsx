@@ -2,7 +2,7 @@ import { type Locale } from "@/lib/i18n";
 import { getHeaderSettings } from "@/strapi/header";
 import { HeaderNavigation } from "@/components/layout/header-navigation";
 import { getMagazineIssuesCached } from "@/strapi/insights";
-import { getMe } from "@/lib/actions/auth";
+import { getSession } from "@/lib/session";
 
 type SiteHeaderProps = {
   locale: Locale;
@@ -10,7 +10,7 @@ type SiteHeaderProps = {
 
 export async function SiteHeader({ locale }: SiteHeaderProps) {
   const [session, headerData, magazineIssues] = await Promise.all([
-    getMe(),
+    getSession(),
     getHeaderSettings(locale),
     getMagazineIssuesCached(locale).catch((err) => {
       console.error("Error fetching magazine issues in SiteHeader:", err);
@@ -35,7 +35,7 @@ export async function SiteHeader({ locale }: SiteHeaderProps) {
         topBar={headerData.topBar}
         showQuickLinks={headerData.showQuickLinks}
         latestMagazine={latestMagazine}
-        user={session?.user || null}
+        user={null}
       />
     </header>
   );
