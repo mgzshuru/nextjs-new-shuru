@@ -166,9 +166,9 @@ export function buildReportEmail(args: {
 <table role="presentation" dir="${dir}" width="100%" cellpadding="0" cellspacing="0" style="background:#eef2f3;">
 <tr><td align="center" style="padding:28px 12px;">
 <table role="presentation" dir="${dir}" width="640" cellpadding="0" cellspacing="0" style="width:100%;max-width:640px;">
-  <tr><td style="background:#141936;border-radius:18px 18px 0 0;padding:30px 34px;">
+  <tr><td style="background:#141936;border-radius:18px 18px 0 0;padding:42px 40px;">
     <table role="presentation" dir="${dir}" cellpadding="0" cellspacing="0"><tr>
-      <td style="background:#ffffff;border-radius:14px;padding:2px;"><img src="cid:shuru-logo" alt="SHURU | شروع" width="200" height="200" style="display:block;border:0;width:200px;height:200px;" /></td>
+      <td style="background:#ffffff;border-radius:14px;padding:2px;"><img src="cid:shuru-logo" alt="SHURU | شروع" width="340" height="340" style="display:block;border:0;width:340px;height:340px;max-width:100%;" /></td>
     </tr></table>
     <p style="color:#a2e1de;font-size:13px;font-weight:700;margin:22px 0 6px;text-align:${alignStart};">${escapeHtml(t("شروع · مركز التقييم المؤسسي", "SHURU · Institutional Assessment Center"))}</p>
     <h1 style="margin:0;color:#ffffff;font-size:27px;line-height:1.45;text-align:${alignStart};">${escapeHtml(title)}</h1>

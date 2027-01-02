@@ -3,7 +3,7 @@
 // Arabic RTL) using the site fonts, then assembled into a real PDF with
 // DCTDecode page images. No new dependency. The logo is the official
 // site logo file (public/shuru-logo.svg, rasterised faithfully to
-// public/shuru-logo.png) used exactly as supplied: whole frame, original
+// public/shuru-logo.jpg) used exactly as supplied: whole frame, original
 // colours, aspect preserved — never cropped, redrawn, recomposed from a
 // symbol + text, or replaced with the "SHURU Consulting" variant.
 import fs from "fs";
@@ -81,7 +81,7 @@ export async function buildReportPdf(args: {
   let page!: Page;
   let y = 0;
 
-  const logoPath = path.join(process.cwd(), "public", "shuru-logo.png");
+  const logoPath = path.join(process.cwd(), "public", "shuru-logo.jpg");
   const logo = fs.existsSync(logoPath) ? await loadImage(logoPath) : null;
 
   function newPage(first = false) {
@@ -91,14 +91,14 @@ export async function buildReportPdf(args: {
     ctx.fillRect(0, 0, W, H);
     page = { canvas, ctx };
     pages.push(page);
-    y = first ? 0 : 150;
+    y = first ? 0 : 250;
     if (!first) {
       // Running header: the whole official logo file, as supplied.
-      drawLogo(ctx, 18, 118);
+      drawLogo(ctx, 12, 210);
       ctx.strokeStyle = LINE;
       ctx.beginPath();
-      ctx.moveTo(MARGIN, 140);
-      ctx.lineTo(W - MARGIN, 140);
+      ctx.moveTo(MARGIN, 235);
+      ctx.lineTo(W - MARGIN, 235);
       ctx.stroke();
     }
   }
@@ -180,11 +180,11 @@ export async function buildReportPdf(args: {
   {
     const { ctx } = page;
     ctx.fillStyle = NAVY;
-    ctx.fillRect(0, 0, W, 430);
+    ctx.fillRect(0, 0, W, 760);
     ctx.fillStyle = TEAL;
-    ctx.fillRect(0, 430, W, 8);
-    drawLogo(ctx, 24, 228);
-    y = 262;
+    ctx.fillRect(0, 760, W, 8);
+    drawLogo(ctx, 24, 430);
+    y = 462;
     // Title block inside the band (white text).
     const titleLines = wrap(txt(model.title), `56px ${bold}`, W - MARGIN * 2);
     ctx.fillStyle = "#ffffff";
@@ -203,7 +203,7 @@ export async function buildReportPdf(args: {
       startX,
       y,
     );
-    y = 430 + 8;
+    y = 760 + 8;
   }
 
   y += 44;
