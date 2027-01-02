@@ -14,6 +14,8 @@ import { buildReportEmail, isValidEmail, type ReportLocale } from "@/lib/assessm
 import { buildReportPdf, reportPdfFilename } from "@/lib/assessment/report-pdf";
 import { getAssessmentModel } from "@/lib/assessment/strapi";
 import { resolveLevels } from "@/lib/assessment/types";
+import { maturityIndex } from "@/lib/assessment/calc";
+import { recordCompletion } from "@/lib/assessment/completion-registry";
 
 export type AssessmentReportResult =
   | { success: true }
@@ -33,7 +35,7 @@ export type AssessmentReportResult =
 // In-process rate limits (per instance): enough to stop form abuse /
 // duplicate-click storms without a new dependency or store.
 const HOUR = 60 * 60 * 1000;
-const hits = new Map<string, number[]>(); const inFlightReports = new Set<string>(); const sentReports = new Map<string, number>(); const DEDUPE_WINDOW_MS = 10 * 60 * 1000;
+const hits = new Map<string, number[]>();
 
 function rateLimited(key: string, limit: number, now: number): boolean {
   const recent = (hits.get(key) ?? []).filter((at) => now - at < HOUR);
@@ -113,7 +115,7 @@ export async function sendAssessmentReport(data: {
     return { success: false, error: "smtp_unavailable" };
   }
 
-  const dedupeKey = `${email}|${data.modelSlug}|${data.locale}|${answers.join(",")}`; const lastSentAt = sentReports.get(dedupeKey); if (inFlightReports.has(dedupeKey) || (lastSentAt && Date.now() - lastSentAt < DEDUPE_WINDOW_MS)) return { success: true }; inFlightReports.add(dedupeKey); const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://shuru.sa";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://shuru.sa";
   let pdf: Buffer;
   try {
     pdf = await buildReportPdf({
@@ -125,7 +127,7 @@ export async function sendAssessmentReport(data: {
     });
   } catch (error) {
     console.error("Assessment report PDF generation failed:", error);
-    inFlightReports.delete(dedupeKey); return { success: false, error: "send_failed" };
+    return { success: false, error: "send_failed" };
   }
   const symbolPath = path.join(process.cwd(), "public", "shuru-symbol.png");
   const report = buildReportEmail({
@@ -176,9 +178,26 @@ export async function sendAssessmentReport(data: {
           : []),
       ],
     });
-    sentReports.set(dedupeKey, Date.now()); inFlightReports.delete(dedupeKey); return { success: true };
+    // Private register: identity record (user submitted the form).
+    await recordCompletion({
+      modelSlug: model.slug,
+      modelTitle: data.locale === "ar" ? model.title.ar : model.title.en,
+      locale: data.locale,
+      score: Math.round(result.overall * 10) / 10,
+      level: maturityIndex(result.overall, levelCount) + 1,
+      dimensionScores: result.dimensions.map((d, i) => ({
+        dimension: data.locale === "ar" ? model.dimensions[i].short.ar : model.dimensions[i].short.en,
+        score: Math.round(d.pct * 10) / 10,
+      })),
+      name: name || undefined,
+      email,
+      reportRequested: true,
+      contactConsent: data.contactConsent === true,
+      source: "report-email",
+    });
+    return { success: true };
   } catch (error) {
     console.error("Assessment report send failed:", error);
-    inFlightReports.delete(dedupeKey); return { success: false, error: "send_failed" };
+    return { success: false, error: "send_failed" };
   }
 }
