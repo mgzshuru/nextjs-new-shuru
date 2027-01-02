@@ -3,6 +3,7 @@
 // SHURU Strategy Execution Maturity Assessment (SEMM v0.3 prototype port).
 // Answers stay in the browser (localStorage) only; nothing is sent to a server.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import { questionCount, resolveLevels, type AssessmentModel, type Localized } from "@/lib/assessment/types";
 import {
   archiveKey,
@@ -93,6 +94,9 @@ export function AssessmentEngine({
   const [screen, setScreen] = useState<Screen>("home");
   const [loaded, setLoaded] = useState(false);
   const [sessionNotice, setSessionNotice] = useState(false);
+  // Assessment date shown in the print/PDF header. Set on the client only
+  // (entering results / beforeprint) to avoid SSR hydration mismatch.
+  const [printDate, setPrintDate] = useState("");
   const lastChooseAtRef = useRef(0);
   const questionRef = useRef<HTMLHeadingElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -162,6 +166,18 @@ export function AssessmentEngine({
   const currentQ = step - dimStart(currentDim);
   const complete = isComplete(answers, DIMENSIONS, LEVEL_COUNT);
 
+  useEffect(() => {
+    const stamp = () =>
+      setPrintDate(
+        new Intl.DateTimeFormat(ar ? "ar-SA-u-ca-gregory" : "en-GB", {
+          dateStyle: "long",
+        }).format(new Date()),
+      );
+    if (screen === "results") stamp();
+    window.addEventListener("beforeprint", stamp);
+    return () => window.removeEventListener("beforeprint", stamp);
+  }, [screen, ar]);
+
   const goto = (s: Screen) => {
     setScreen(s);
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
@@ -185,6 +201,8 @@ export function AssessmentEngine({
     const now = Date.now();
     if (now - lastChooseAtRef.current < 350) return;
     lastChooseAtRef.current = now;
+    // Clear focus/selection highlight so it does not carry to next question.
+    (document.activeElement as HTMLElement | null)?.blur();
     const wasComplete = count === TOTAL;
     const next = [...answers];
     next[step] = rating;
@@ -248,7 +266,7 @@ export function AssessmentEngine({
   return (
     <div className={styles.root} dir={ar ? "rtl" : "ltr"}>
       {notice && (
-        <div className={styles.wrap} role="status" style={{ paddingTop: 16 }}>
+        <div className={`${styles.wrap} ${styles["no-print"]}`} role="status" style={{ paddingTop: 16 }}>
           <div className={styles.note}>
             <span aria-hidden="true">ⓘ</span>
             <div>{txt(notice)}</div>
@@ -256,7 +274,7 @@ export function AssessmentEngine({
         </div>
       )}
       {sessionNotice && (
-        <div className={styles.wrap} role="status" style={{ paddingTop: 16 }}>
+        <div className={`${styles.wrap} ${styles["no-print"]}`} role="status" style={{ paddingTop: 16 }}>
           <div className={styles.note}>
             <span aria-hidden="true">ⓘ</span>
             <div>
@@ -430,7 +448,7 @@ export function AssessmentEngine({
               <div className={styles.options} role="group" aria-labelledby="maturity-question">
                 {LEVELS.map((l, i) => (
                   <button
-                    key={i}
+                    key={`${step}-${i}`}
                     type="button"
                     className={`${styles.option} ${answers[step] === i + 1 ? styles.selected : ""}`}
                     aria-pressed={answers[step] === i + 1}
@@ -486,6 +504,44 @@ export function AssessmentEngine({
 
       {screen === "results" && result && (
         <>
+          {/* Print/PDF-only report header (AC-06): original SHURU logo asset
+              (public/shuru-logo.svg, byte-identical copy of the supplied
+              brand vector), model name/version, assessment date,
+              methodology and indicative disclaimer. Hidden on screen. */}
+          <span className={styles["print-running-logo"]} aria-hidden="true"><Image src="/shuru-logo.svg" alt="" width={1080} height={1080} /></span>
+          <div className={`${styles.wrap} ${styles["print-header"]}`} aria-hidden="true">
+            <div className={styles["print-header-top"]}>
+              <span className={styles["print-logo"]}>
+                <Image
+                  src="/shuru-logo.svg"
+                  alt=""
+                  width={1080}
+                  height={1080}
+                  loading="eager"
+                />
+              </span>
+              <div className={styles["print-header-meta"]}>
+                <p className={styles["print-eyebrow"]}>
+                  {t("شروع · مركز التقييم المؤسسي", "SHURU · Institutional Assessment Center")}
+                </p>
+                <p className={styles["print-title"]}>{txt(model.title)}</p>
+                <p className={styles["print-meta-line"]}>
+                  {t("إصدار النموذج", "Model version")}{" "}
+                  <bdi dir="ltr">{model.version}</bdi>
+                  {" · "}
+                  {t("تاريخ التقييم", "Assessment date")}: {printDate}
+                  {" · "}
+                  {sourceTag}
+                </p>
+              </div>
+            </div>
+            <p className={styles["print-method"]}>
+              <strong>{t("المنهجية:", "Methodology:")}</strong> {txt(model.methodology.basis)}{" "}
+              <strong>{t("مراجع استرشادية:", "Reference sources:")}</strong>{" "}
+              {model.methodology.sources.join(" · ")}
+            </p>
+            <p className={styles["print-disclaimer"]}>{txt(model.methodology.disclaimer)}</p>
+          </div>
           <section className={styles["result-head"]}>
             <div className={styles.wrap}>
               <div>
@@ -679,6 +735,14 @@ export function AssessmentEngine({
               </div>
             </section>
 
+            <div className={`${styles.actions} ${styles["result-actions"]} ${styles["no-print"]}`}>
+              <a className={styles.primary} href={`/${ar ? "ar" : "en"}/request-info?source=assessment&model=${model.slug}&score=${Math.round(result.overall)}`}>
+                {t("احجز جلسة تشخيصية", "Book a diagnostic session")}
+              </a>
+              <a className={styles.secondary} href={`/${ar ? "ar" : "en"}/services`}>
+                {t("اطلب خدماتنا", "Request our services")}
+              </a>
+            </div>
             <details className={styles.method} open>
               <summary>{t("كيف احتُسبت النتائج؟", "How was the score calculated?")}</summary>
               <p>{t(
