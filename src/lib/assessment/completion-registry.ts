@@ -70,7 +70,7 @@ export async function recordCompletion(rec: CompletionRecord): Promise<boolean> 
       cache: "no-store",
     });
   try {
-    const headers = getStrapiWriteHeaders();
+    const headers = getStrapiWriteHeaders() as Record<string, string>;
     let res = await post(headers);
     if ((res.status === 401 || res.status === 403) && headers.Authorization) {
       const { Authorization: _ignored, ...anonymous } = headers;
