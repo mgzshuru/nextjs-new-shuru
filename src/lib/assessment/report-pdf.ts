@@ -1,10 +1,11 @@
 // Actual PDF report attachment, generated server-side.
 // Pages are rendered with @napi-rs/canvas (HarfBuzz shaping => correct
 // Arabic RTL) using the site fonts, then assembled into a real PDF with
-// DCTDecode page images. No new dependency. The SHURU symbol is the exact
-// symbol cropped from the supplied brand asset (public/shuru-symbol.png),
-// paired with the شروع / SHURU wordmark as text — never the
-// "SHURU Consulting" variant.
+// DCTDecode page images. No new dependency. The logo is the official
+// site logo file (public/shuru-logo.svg, rasterised faithfully to
+// public/shuru-logo.png) used exactly as supplied: whole frame, original
+// colours, aspect preserved — never cropped, redrawn, recomposed from a
+// symbol + text, or replaced with the "SHURU Consulting" variant.
 import fs from "fs";
 import path from "path";
 import { createCanvas, GlobalFonts, loadImage, type Canvas, type SKRSContext2D } from "@napi-rs/canvas";
@@ -80,8 +81,8 @@ export async function buildReportPdf(args: {
   let page!: Page;
   let y = 0;
 
-  const symbolPath = path.join(process.cwd(), "public", "shuru-symbol.png");
-  const symbol = fs.existsSync(symbolPath) ? await loadImage(symbolPath) : null;
+  const logoPath = path.join(process.cwd(), "public", "shuru-logo.png");
+  const logo = fs.existsSync(logoPath) ? await loadImage(logoPath) : null;
 
   function newPage(first = false) {
     const canvas = createCanvas(W, H);
@@ -90,33 +91,29 @@ export async function buildReportPdf(args: {
     ctx.fillRect(0, 0, W, H);
     page = { canvas, ctx };
     pages.push(page);
-    y = first ? 0 : 110;
+    y = first ? 0 : 150;
     if (!first) {
-      // Running header: symbol + wordmark, small, at the start edge.
-      drawLockup(ctx, 44, 54, NAVY);
+      // Running header: the whole official logo file, as supplied.
+      drawLogo(ctx, 18, 118);
       ctx.strokeStyle = LINE;
       ctx.beginPath();
-      ctx.moveTo(MARGIN, 92);
-      ctx.lineTo(W - MARGIN, 92);
+      ctx.moveTo(MARGIN, 140);
+      ctx.lineTo(W - MARGIN, 140);
       ctx.stroke();
     }
   }
 
-  function drawLockup(ctx: SKRSContext2D, top: number, height: number, color: string) {
-    // Symbol at the start edge, wordmark beside it (شروع over SHURU).
-    const symW = symbol ? (symbol.width / symbol.height) * height : 0;
-    const symX = ar ? W - MARGIN - symW : MARGIN;
-    if (symbol) ctx.drawImage(symbol, symX, top, symW, height);
-    const textX = ar ? symX - 18 : symX + symW + 18;
-    ctx.fillStyle = color;
-    ctx.textAlign = ar ? "right" : "left";
-    ctx.direction = ar ? "rtl" : "ltr";
-    ctx.font = `${Math.round(height * 0.52)}px ${bold}`;
-    ctx.fillText("شروع", textX, top + height * 0.52);
-    ctx.font = `700 ${Math.round(height * 0.34)}px InterBold, Inter`;
-    ctx.direction = "ltr";
-    ctx.textAlign = ar ? "right" : "left";
-    ctx.fillText("SHURU", textX, top + height * 0.94);
+  function drawLogo(ctx: SKRSContext2D, top: number, height: number) {
+    // Whole logo file at the start edge, aspect preserved, on white so
+    // the original navy/teal artwork shows exactly as supplied.
+    if (!logo) return;
+    const width = (logo.width / logo.height) * height;
+    const x = ar ? W - MARGIN - width : MARGIN;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.roundRect(x, top, width, height, 14);
+    ctx.fill();
+    ctx.drawImage(logo, x, top, width, height);
   }
 
   function ensure(space: number) {
@@ -186,8 +183,8 @@ export async function buildReportPdf(args: {
     ctx.fillRect(0, 0, W, 430);
     ctx.fillStyle = TEAL;
     ctx.fillRect(0, 430, W, 8);
-    drawLockup(ctx, 56, 104, "#ffffff");
-    y = 196;
+    drawLogo(ctx, 24, 228);
+    y = 262;
     // Title block inside the band (white text).
     const titleLines = wrap(txt(model.title), `56px ${bold}`, W - MARGIN * 2);
     ctx.fillStyle = "#ffffff";
@@ -212,7 +209,7 @@ export async function buildReportPdf(args: {
   y += 44;
   para(
     `${t("تاريخ التقييم", "Assessment date")}: ${dateStr} · ${t("إصدار النموذج", "Model version")}: ${model.version}${name ? ` · ${name}` : ""}`,
-    { size: 27, color: MUTED, gap: 6 },
+    { size: 27, color: MUTED, gap: 34 },
   );
 
   // ---- Overall score ----

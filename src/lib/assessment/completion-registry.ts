@@ -18,7 +18,6 @@ export interface CompletionRecord {
   name?: string;
   email?: string;
   reportRequested?: boolean;
-  contactConsent?: boolean;
   source?: string;
 }
 
