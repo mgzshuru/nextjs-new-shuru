@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { type Locale } from '@/lib/i18n';
-import { getMe } from '@/lib/actions/auth';
+import { getVerifiedUser } from '@/lib/session';
 import { ProfileClient } from '@/components/profile/profile-client';
 import { buildMetadata } from '@/lib/seo';
 
@@ -26,15 +26,15 @@ export default async function ProfilePage({ params }: Props) {
   setRequestLocale(locale);
 
   // Retrieve user session
-  const session = await getMe();
-  if (!session) {
-    redirect(`/${locale}/auth/login?redirect=/${locale}/profile`);
+  const verified = await getVerifiedUser();
+  if (!verified) {
+    redirect(`/api/auth/session/clear?locale=${locale}`);
   }
 
   return (
     <main className="flex-1 bg-background">
       <ProfileClient
-        user={session.user}
+        user={verified.user}
         locale={locale}
       />
     </main>
