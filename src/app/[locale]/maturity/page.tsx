@@ -30,7 +30,7 @@ export async function generateMetadata({
     keywords: ar
       ? ["تقييم النضج", "تنفيذ الاستراتيجية", "استشارات إدارية"]
       : ["maturity assessment", "strategy execution", "management consulting"],
-    noIndex: true,
+
   });
 }
 
