@@ -116,7 +116,7 @@
 .report-fields input:focus-visible{outline:3px solid var(--teal-text);outline-offset:2px;border-color:var(--teal)}
 .report-consent{display:flex;gap:11px;align-items:flex-start;font-size:14px;color:var(--muted);margin-bottom:16px;cursor:pointer;max-width:760px}
 .report-consent input{width:20px;height:20px;flex:0 0 20px;margin-top:3px;accent-color:var(--teal-dark)}
-.honeypot{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
+.honeypot{position:absolute;inset-inline-start:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0;pointer-events:none}
 .report-status-ok{background:#e2f4ef;border:1px solid #bfe3da;color:#185c5a;border-radius:12px;padding:14px 16px;font-weight:700}
 .report-status-error{background:#fdf0ec;border:1px solid #f0cfc4;color:#8a3b25;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-weight:700}
 @media(max-width:650px){.report-fields{grid-template-columns:1fr}.report-email .primary{width:100%}}
@@ -193,4 +193,22 @@
  .score-main{flex-direction:column;align-items:flex-start}
  .dimension-grid{grid-template-columns:1fr}
  .ladder-row{grid-template-columns:22px minmax(0,1fr) 84px}
+}
+
+/* ===== Result zoom-out fix (2027-01-02) =====
+   Root cause: the report-form honeypot sat at a far off-screen left offset. It only
+   renders on the results screen, so in RTL it stretched the page
+   ~10000px to the left and mobile Safari zoomed out to fit, shrinking
+   the result into a narrow column. The honeypot is now clipped in
+   place (above) with no off-screen offset. Below: harden the result
+   screen so nothing can widen the page, and stop iOS focus-zoom. */
+.report-email{position:relative}
+.root{width:100%;overflow-x:hidden;overflow-x:clip}
+.results,.result-head,.score-grid,.panel,.results-section,.gap-table,.rec-grid{min-width:0;max-width:100%}
+.root svg{max-width:100%;height:auto}
+.report-fields input{font-size:16px}
+@media(max-width:650px){
+ .levels-strip div{min-width:0;flex:1 1 0}
+ .result-head .actions,.result-actions{flex-wrap:wrap}
+ .result-head .actions>*,.result-actions>*{min-width:0;overflow-wrap:anywhere}
 }
