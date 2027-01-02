@@ -26,6 +26,7 @@ import {
   type Priority,
 } from "@/lib/assessment/calc";
 import { sendAssessmentReport } from "@/lib/actions/assessment-report";
+import { recordAssessmentCompletion } from "@/lib/actions/assessment-completion";
 import styles from "./assessment.module.css";
 type Screen = "home" | "quiz" | "results";
 
@@ -109,6 +110,7 @@ export function AssessmentEngine({
   const [reportState, setReportState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [reportError, setReportError] = useState("");
   const lastChooseAtRef = useRef(0);
+  const recordedRef = useRef(false);
   const questionRef = useRef<HTMLHeadingElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -189,6 +191,15 @@ export function AssessmentEngine({
     return () => window.removeEventListener("beforeprint", stamp);
   }, [screen, ar]);
 
+  // Private register: record completion once when the result is shown
+  // (anonymous; identity only via the report e-mail form below).
+  useEffect(() => {
+    if (screen !== "results" || !complete || recordedRef.current) return;
+    recordedRef.current = true;
+    void recordAssessmentCompletion({ slug: model.slug, locale: ar ? "ar" : "en", answers });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screen, complete]);
+
   const goto = (s: Screen) => {
     setScreen(s);
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
@@ -246,12 +257,14 @@ export function AssessmentEngine({
     setSessionNotice(false);
     setAnswers(Array(TOTAL).fill(null));
     setStep(0);
+    recordedRef.current = false;
     goto("home");
   };
   const confirmRestart = () => {
     dialogRef.current?.close();
     setAnswers(Array(TOTAL).fill(null));
     setStep(0);
+    recordedRef.current = false;
     goto("quiz");
   };
 
@@ -419,8 +432,8 @@ export function AssessmentEngine({
                 <div>
                   <strong>{t("قبل البدء:", "Before you begin:")}</strong>{" "}
                   {t(
-                    "أجب بحسب الممارسات الفعلية لا المخطط لها. هذا نموذج ذاتي تجريبي وليس شهادة أو تقييمًا معتمدًا. تُحفظ الإجابات محليًا في متصفحك، ولا تُرسل إلى شروع إلا إذا طلبت التقرير المفصل بالبريد بعد النتيجة ووافقت على ذلك.",
-                    "Answer based on actual practices, not anticipated ones. This experimental self-assessment is not a certification or accredited assessment. Answers are stored in your browser and are sent to SHURU only if you request the detailed report by e-mail after the result and consent to it.",
+                    "أجب بحسب الممارسات الفعلية لا المخطط لها. هذا نموذج ذاتي تجريبي وليس شهادة أو تقييمًا معتمدًا. تُحفظ إجاباتك في متصفحك. عند إتمام التقييم يُسجَّل إكماله مجهولًا (النموذج والنتيجة والوقت) لأغراض إحصائية، ولا يُربط باسمك أو بريدك إلا إذا طلبت التقرير المفصل بالبريد.",
+                    "Answer based on actual practices, not anticipated ones. This experimental self-assessment is not a certification or accredited assessment. Your answers stay in your browser. Completing the assessment records an anonymous completion (model, score and time) for statistics; it is linked to your name or e-mail only if you request the detailed report by e-mail.",
                   )}
                 </div>
               </div>
@@ -550,12 +563,12 @@ export function AssessmentEngine({
               (public/shuru-logo.svg, byte-identical copy of the supplied
               brand vector), model name/version, assessment date,
               methodology and indicative disclaimer. Hidden on screen. */}
-          <span className={styles["print-running-logo"]} aria-hidden="true"><Image src="https://shuru-bkt.s3.eu-west-3.amazonaws.com/IMG_8220_3000ef617d.png" alt="SHURU" width={180} height={90} unoptimized /></span>
+          <span className={styles["print-running-logo"]} aria-hidden="true"><Image src="/shuru-logo.svg" alt="SHURU" width={180} height={90} unoptimized /></span>
           <div className={`${styles.wrap} ${styles["print-header"]}`} aria-hidden="true">
             <div className={styles["print-header-top"]}>
               <span className={styles["print-logo"]}>
                 <Image
-                  src="https://shuru-bkt.s3.eu-west-3.amazonaws.com/IMG_8220_3000ef617d.png"
+                  src="/shuru-logo.svg"
                   alt=""
                   width={180}
                   height={90}
@@ -586,7 +599,9 @@ export function AssessmentEngine({
           <section className={styles["result-head"]}>
             <div className={styles.wrap}>
               <div>
-                
+                <span className={styles["result-logo"]}>
+                  <Image src="/shuru-logo.svg" alt="SHURU | شروع" width={300} height={300} unoptimized />
+                </span>
                 <div className={styles.eyebrow}>SHURU · ASSESSMENT CENTER</div>
                 <h1>{txt(model.title)}</h1>
                 <p>{t("ملخص ذاتي استرشادي مبني على إجاباتك.", "Indicative self-assessment based on your responses.")}</p>
