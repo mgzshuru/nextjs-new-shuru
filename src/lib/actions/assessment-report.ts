@@ -115,7 +115,7 @@ export async function sendAssessmentReport(data: {
     return { success: false, error: "smtp_unavailable" };
   }
 
-  const dedupeKey = `${email}|${data.modelSlug}|${data.locale}|${answers.join(",")}`; const lastSentAt = sentReports.get(dedupeKey); if (inFlightReports.has(dedupeKey) || (lastSentAt && Date.now() - lastSentAt < DEDUPE_WINDOW_MS)) return { success: true }; inFlightReports.add(dedupeKey); const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://shuru.sa";
+  const dedupeKey = `${email}|${data.modelSlug}|${data.locale}|${(data.answers ?? []).join(",")}`; const lastSentAt = sentReports.get(dedupeKey); if (inFlightReports.has(dedupeKey) || (lastSentAt && Date.now() - lastSentAt < DEDUPE_WINDOW_MS)) return { success: true }; inFlightReports.add(dedupeKey); const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://shuru.sa";
   let pdf: Buffer;
   try {
     pdf = await buildReportPdf({
