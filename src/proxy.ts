@@ -8,13 +8,15 @@ const intlMiddleware = createMiddleware(routing);
 export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  const session = request.cookies.get('shuru_session')?.value;
+  // Shape check only; integrity/expiry/identity are verified server-side
+  // in src/lib/session.ts. Pre-hotfix `shuru_session` cookies are ignored.
+  const rawSession = request.cookies.get('shuru_session_v2')?.value;
+  const session = rawSession?.startsWith('v2.') ? rawSession : undefined;
 
   // Extract path without locale prefix (e.g. /ar/profile -> /profile, /en/auth/login -> /auth/login)
   const pathWithoutLocale = pathname.replace(/^\/(ar|en)/, '');
 
   const isProfileRoute = pathWithoutLocale === '/profile' || pathWithoutLocale.startsWith('/profile/');
-  const isAuthRoute = pathWithoutLocale === '/auth/login' || pathWithoutLocale === '/auth/signup';
 
   const localeMatch = pathname.match(/^\/(ar|en)/);
   const locale = localeMatch ? localeMatch[1] : routing.defaultLocale;
@@ -36,13 +38,8 @@ export default function proxy(request: NextRequest) {
     }
   }
 
-  if (isAuthRoute) {
-    if (session) {
-      const url = request.nextUrl.clone();
-      url.pathname = `/${locale}/profile`;
-      return NextResponse.redirect(url);
-    }
-  }
+  // No shape-based redirect away from auth routes: a stale/invalid v2
+  // cookie must never trap the visitor between login and profile.
 
   // Handle standard localization for other routes
   return intlMiddleware(request);

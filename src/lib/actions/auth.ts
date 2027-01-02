@@ -1,37 +1,15 @@
 'use server';
 
-import { cookies } from 'next/headers';
 import { getStrapiBaseUrl } from '@/lib/strapi';
+import {
+  clearSessionCookies,
+  getSession,
+  getVerifiedUser,
+  setSessionCookie,
+  type UserSession,
+} from '@/lib/session';
 
-export type UserSession = {
-  jwt: string;
-  user: {
-    id: number;
-    username: string;
-    email: string;
-    documentId?: string;
-  };
-};
-
-const COOKIE_NAME = 'shuru_session';
-
-export async function getSession(): Promise<UserSession | null> {
-  const cookieStore = await cookies();
-  const sessionCookie = cookieStore.get(COOKIE_NAME);
-  if (!sessionCookie?.value) return null;
-
-  try {
-    const jsonStr = Buffer.from(sessionCookie.value, 'base64').toString('utf-8');
-    return JSON.parse(jsonStr) as UserSession;
-  } catch (err) {
-    console.error("Error parsing session cookie:", err);
-    return null;
-  }
-}
-
-export async function getMe() {
-  return getSession();
-}
+const SESSION_CONFIG_ERROR = 'Authentication is temporarily unavailable';
 
 export async function loginAction(data: any) {
   try {
@@ -63,16 +41,9 @@ export async function loginAction(data: any) {
       },
     };
 
-    const cookieStore = await cookies();
-    const encodedSession = Buffer.from(JSON.stringify(session)).toString('base64');
-
-    cookieStore.set(COOKIE_NAME, encodedSession, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7, // 7 days
-    });
+    if (!(await setSessionCookie(session))) {
+      return { success: false, error: SESSION_CONFIG_ERROR };
+    }
 
     return { success: true };
   } catch (err: any) {
@@ -111,16 +82,9 @@ export async function registerAction(data: any) {
       },
     };
 
-    const cookieStore = await cookies();
-    const encodedSession = Buffer.from(JSON.stringify(session)).toString('base64');
-
-    cookieStore.set(COOKIE_NAME, encodedSession, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7, // 7 days
-    });
+    if (!(await setSessionCookie(session))) {
+      return { success: false, error: SESSION_CONFIG_ERROR };
+    }
 
     return { success: true };
   } catch (err: any) {
@@ -153,16 +117,9 @@ export async function setOAuthSessionAction(jwt: string) {
       },
     };
 
-    const cookieStore = await cookies();
-    const encodedSession = Buffer.from(JSON.stringify(session)).toString('base64');
-
-    cookieStore.set(COOKIE_NAME, encodedSession, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7, // 7 days
-    });
+    if (!(await setSessionCookie(session))) {
+      return { success: false, error: SESSION_CONFIG_ERROR };
+    }
 
     return { success: true };
   } catch (err: any) {
@@ -171,17 +128,17 @@ export async function setOAuthSessionAction(jwt: string) {
 }
 
 export async function logoutAction() {
-  const cookieStore = await cookies();
-  cookieStore.delete(COOKIE_NAME);
+  await clearSessionCookies();
   return { success: true };
 }
 
 export async function updateProfileAction(data: any) {
-  const session = await getSession();
-  if (!session) return { success: false, error: 'Not authenticated' };
+  const verified = await getVerifiedUser();
+  if (!verified) return { success: false, error: 'Not authenticated' };
+  const { session, user } = verified;
 
   try {
-    const res = await fetch(`${getStrapiBaseUrl()}/api/users/${session.user.id}`, {
+    const res = await fetch(`${getStrapiBaseUrl()}/api/users/${user.id}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -206,20 +163,13 @@ export async function updateProfileAction(data: any) {
         id: result.id,
         username: result.username,
         email: result.email,
-        documentId: result.documentId || session.user.documentId,
+        documentId: result.documentId || user.documentId,
       },
     };
 
-    const cookieStore = await cookies();
-    const encodedSession = Buffer.from(JSON.stringify(updatedSession)).toString('base64');
-
-    cookieStore.set(COOKIE_NAME, encodedSession, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7, // 7 days
-    });
+    if (!(await setSessionCookie(updatedSession))) {
+      return { success: false, error: SESSION_CONFIG_ERROR };
+    }
 
     return { success: true, user: updatedSession.user };
   } catch (err: any) {
@@ -262,16 +212,9 @@ export async function changePasswordAction(data: any) {
       },
     };
 
-    const cookieStore = await cookies();
-    const encodedSession = Buffer.from(JSON.stringify(updatedSession)).toString('base64');
-
-    cookieStore.set(COOKIE_NAME, encodedSession, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7, // 7 days
-    });
+    if (!(await setSessionCookie(updatedSession))) {
+      return { success: false, error: SESSION_CONFIG_ERROR };
+    }
 
     return { success: true };
   } catch (err: any) {
@@ -280,6 +223,9 @@ export async function changePasswordAction(data: any) {
 }
 
 export async function exchangeOAuthTokenAction(provider: string, accessToken: string) {
+  if (!['google', 'linkedin'].includes(provider)) {
+    return { success: false, error: 'Unsupported provider' };
+  }
   try {
     const res = await fetch(`${getStrapiBaseUrl()}/api/auth/${provider}/callback?access_token=${accessToken}`, {
       cache: 'no-store',
@@ -301,16 +247,9 @@ export async function exchangeOAuthTokenAction(provider: string, accessToken: st
       },
     };
 
-    const cookieStore = await cookies();
-    const encodedSession = Buffer.from(JSON.stringify(session)).toString('base64');
-
-    cookieStore.set(COOKIE_NAME, encodedSession, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7, // 7 days
-    });
+    if (!(await setSessionCookie(session))) {
+      return { success: false, error: SESSION_CONFIG_ERROR };
+    }
 
     return { success: true };
   } catch (err: any) {
