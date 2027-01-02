@@ -543,16 +543,14 @@ export function AssessmentEngine({
       {screen === "results" && !result && (<section className={`${styles.wrap} ${styles.results}`}><div className={styles.panel}><h2>{t("أكمل الإجابات لعرض النتيجة","Complete answers to view results")}</h2><p className={styles.muted}>{count}/{TOTAL}</p><button className={styles.primary} onClick={() => { setStep(Math.max(0, answers.findIndex((v) => v === null))); goto("quiz"); }}>{t("متابعة التقييم","Resume assessment")}</button></div></section>)}
       {screen === "results" && result && (
         <>
-          {/* Print/PDF-only report header (AC-06): original SHURU logo asset
+          {/* Print/PDF-only report header (AC-06): no logo
               (publicthe site header logo, byte-identical copy of the supplied
               brand vector), model name/version, assessment date,
               methodology and indicative disclaimer. Hidden on screen. */}
-          <span className={styles["print-running-logo"]} aria-hidden="true"></span>
+          
           <div className={`${styles.wrap} ${styles["print-header"]}`} aria-hidden="true">
-            <div className={styles["print-header-top"]}>
-              <span className={styles["print-logo"]}>
-                
-              </span>
+            <div className={styles["print-header-top"]}><span className={styles["print-logo"]}><img src="https://shuru-bkt.s3.eu-west-3.amazonaws.com/IMG_8220_3000ef617d.png" alt="شروع SHURU" width={180} /></span>
+              
               <div className={styles["print-header-meta"]}>
                 <p className={styles["print-eyebrow"]}>
                   {t("شروع · مركز التقييم المؤسسي", "SHURU · Institutional Assessment Center")}
@@ -576,9 +574,7 @@ export function AssessmentEngine({
           <section className={styles["result-head"]}>
             <div className={styles.wrap}>
               <div>
-                <span className={styles["result-logo"]}>
-                  
-                </span>
+                
                 <div className={styles.eyebrow}>SHURU · ASSESSMENT CENTER</div>
                 <h1>{txt(model.title)}</h1>
                 <p>{t("ملخص ذاتي استرشادي مبني على إجاباتك.", "Indicative self-assessment based on your responses.")}</p>
