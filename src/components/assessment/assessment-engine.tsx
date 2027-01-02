@@ -69,11 +69,9 @@ function RadarChart({ values, labels }: { values: number[]; labels: string[] }) 
 export function AssessmentEngine({
   locale,
   model,
-  notice,
 }: {
   locale: "ar" | "en";
   model: AssessmentModel;
-  /** Catalog-level warning (e.g. CMS down, serving LKG/bundled fallback). */
   notice?: Localized;
 }) {
   const DIMENSIONS = model.dimensions;
@@ -254,25 +252,9 @@ export function AssessmentEngine({
   const priorityClass = (p: Priority) =>
     p === "high" ? styles.high : p === "medium" ? styles.medium : styles.maintain;
 
-  const sourceTag =
-    model.source === "cms"
-      ? t("المصدر: نظام المحتوى", "Source: CMS")
-      : model.source === "lkg"
-        ? t("المصدر: آخر نسخة محفوظة", "Source: last known good")
-        : model.source === "bundled-fallback"
-          ? t("المصدر: نماذج مدمجة (احتياطي)", "Source: bundled (fallback)")
-          : t("المصدر: نماذج مدمجة", "Source: bundled");
 
   return (
     <div className={styles.root} dir={ar ? "rtl" : "ltr"}>
-      {notice && (
-        <div className={`${styles.wrap} ${styles["no-print"]}`} role="status" style={{ paddingTop: 16 }}>
-          <div className={styles.note}>
-            <span aria-hidden="true">ⓘ</span>
-            <div>{txt(notice)}</div>
-          </div>
-        </div>
-      )}
       {sessionNotice && (
         <div className={`${styles.wrap} ${styles["no-print"]}`} role="status" style={{ paddingTop: 16 }}>
           <div className={styles.note}>
@@ -330,7 +312,6 @@ export function AssessmentEngine({
                   <span><b>{TOTAL}</b> {t("سؤالًا", "questions")}</span>
                   <span><b>{DIMENSIONS.length}</b> {t("أبعاد", "dimensions")}</span>
                   <span><b dir="ltr">{model.estimatedMinutes}</b> {t("دقائق تقريبًا", "minutes approx.")}</span>
-                  <span>{sourceTag}</span>
                 </div>
               </div>
               <div className={styles["hero-art"]}>
@@ -502,21 +483,23 @@ export function AssessmentEngine({
         </section>
       )}
 
+      {screen === "results" && !result && (<section className={`${styles.wrap} ${styles.results}`}><div className={styles.panel}><h2>{t("أكمل الإجابات لعرض النتيجة","Complete answers to view results")}</h2><p className={styles.muted}>{count}/{TOTAL}</p><button className={styles.primary} onClick={() => { setStep(Math.max(0, answers.findIndex((v) => v === null))); goto("quiz"); }}>{t("متابعة التقييم","Resume assessment")}</button></div></section>)}
       {screen === "results" && result && (
         <>
           {/* Print/PDF-only report header (AC-06): original SHURU logo asset
               (public/shuru-logo.svg, byte-identical copy of the supplied
               brand vector), model name/version, assessment date,
               methodology and indicative disclaimer. Hidden on screen. */}
-          <span className={styles["print-running-logo"]} aria-hidden="true"><Image src="/shuru-logo.svg" alt="" width={1080} height={1080} /></span>
+          <span className={styles["print-running-logo"]} aria-hidden="true"><Image src="/shuru-logo.svg" alt="SHURU" width={180} height={90} unoptimized /></span>
           <div className={`${styles.wrap} ${styles["print-header"]}`} aria-hidden="true">
             <div className={styles["print-header-top"]}>
               <span className={styles["print-logo"]}>
                 <Image
                   src="/shuru-logo.svg"
                   alt=""
-                  width={1080}
-                  height={1080}
+                  width={180}
+                  height={90}
+                  unoptimized
                   loading="eager"
                 />
               </span>
@@ -530,8 +513,6 @@ export function AssessmentEngine({
                   <bdi dir="ltr">{model.version}</bdi>
                   {" · "}
                   {t("تاريخ التقييم", "Assessment date")}: {printDate}
-                  {" · "}
-                  {sourceTag}
                 </p>
               </div>
             </div>
@@ -545,7 +526,7 @@ export function AssessmentEngine({
           <section className={styles["result-head"]}>
             <div className={styles.wrap}>
               <div>
-                <div className={styles.eyebrow}>SHURU · ASSESSMENT CENTER</div>
+                <Image src="/shuru-logo.svg" alt="SHURU" width={150} height={60} unoptimized style={{objectFit:"contain",background:"#fff",borderRadius:12,padding:6}} /><div className={styles.eyebrow}>SHURU · ASSESSMENT CENTER</div>
                 <h1>{txt(model.title)}</h1>
                 <p>{t("ملخص ذاتي استرشادي مبني على إجاباتك.", "Indicative self-assessment based on your responses.")}</p>
               </div>
