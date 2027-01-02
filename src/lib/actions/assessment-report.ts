@@ -35,7 +35,7 @@ export type AssessmentReportResult =
 // In-process rate limits (per instance): enough to stop form abuse /
 // duplicate-click storms without a new dependency or store.
 const HOUR = 60 * 60 * 1000;
-const hits = new Map<string, number[]>();
+const hits = new Map<string, number[]>(); const inFlightReports = new Set<string>(); const sentReports = new Map<string, number>(); const DEDUPE_WINDOW_MS = 10 * 60 * 1000;
 
 function rateLimited(key: string, limit: number, now: number): boolean {
   const recent = (hits.get(key) ?? []).filter((at) => now - at < HOUR);
@@ -115,7 +115,7 @@ export async function sendAssessmentReport(data: {
     return { success: false, error: "smtp_unavailable" };
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://shuru.sa";
+  const dedupeKey = `${email}|${data.modelSlug}|${data.locale}|${answers.join(",")}`; const lastSentAt = sentReports.get(dedupeKey); if (inFlightReports.has(dedupeKey) || (lastSentAt && Date.now() - lastSentAt < DEDUPE_WINDOW_MS)) return { success: true }; inFlightReports.add(dedupeKey); const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://shuru.sa";
   let pdf: Buffer;
   try {
     pdf = await buildReportPdf({
@@ -127,7 +127,7 @@ export async function sendAssessmentReport(data: {
     });
   } catch (error) {
     console.error("Assessment report PDF generation failed:", error);
-    return { success: false, error: "send_failed" };
+    inFlightReports.delete(dedupeKey); return { success: false, error: "send_failed" };
   }
   const symbolPath = path.join(process.cwd(), "public", "shuru-symbol.png");
   const report = buildReportEmail({
@@ -195,9 +195,9 @@ export async function sendAssessmentReport(data: {
       contactConsent: data.contactConsent === true,
       source: "report-email",
     });
-    return { success: true };
+    sentReports.set(dedupeKey, Date.now()); inFlightReports.delete(dedupeKey); return { success: true };
   } catch (error) {
     console.error("Assessment report send failed:", error);
-    return { success: false, error: "send_failed" };
+    inFlightReports.delete(dedupeKey); return { success: false, error: "send_failed" };
   }
 }
