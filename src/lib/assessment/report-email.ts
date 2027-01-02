@@ -103,6 +103,8 @@ export function buildReportEmail(args: {
     t("خارطة التحسين 30 / 60 / 90 يومًا:", "30 / 60 / 90-day improvement roadmap:"),
     ...roadmapLines,
     "",
+    t("تجد نسخة PDF من هذا التقرير مرفقة بهذا البريد.", "A PDF copy of this report is attached to this e-mail."),
+    "",
     `${t("احجز جلسة تشخيصية", "Book a diagnostic session")}: ${bookUrl}`,
     `${t("اطلب خدماتنا", "Request our services")}: ${servicesUrl}`,
     "",
@@ -117,10 +119,10 @@ export function buildReportEmail(args: {
   const dimRows = dimsSorted
     .map(
       (s) => `<tr>
-        <td style="padding:10px 12px;border-bottom:1px solid #dde4e7;">${escapeHtml(txt(model.dimensions[s.index].name))}</td>
-        <td style="padding:10px 12px;border-bottom:1px solid #dde4e7;font-weight:700;" dir="ltr">${formatPct(s.pct)}</td>
-        <td style="padding:10px 12px;border-bottom:1px solid #dde4e7;" dir="ltr">${formatNumber(s.gap)}</td>
-        <td style="padding:10px 12px;border-bottom:1px solid #dde4e7;">${escapeHtml(priorityName(s.priority))}</td>
+        <td style="padding:11px 14px;border-bottom:1px solid #dde4e7;font-weight:700;color:#141936;">${escapeHtml(txt(model.dimensions[s.index].name))}</td>
+        <td align="center" style="padding:11px 14px;border-bottom:1px solid #dde4e7;font-weight:800;color:#1f7a76;" dir="ltr">${formatPct(s.pct)}</td>
+        <td align="center" style="padding:11px 14px;border-bottom:1px solid #dde4e7;" dir="ltr">${formatNumber(s.gap)}</td>
+        <td align="center" style="padding:11px 14px;border-bottom:1px solid #dde4e7;">${escapeHtml(priorityName(s.priority))}</td>
       </tr>`,
     )
     .join("");
@@ -147,47 +149,79 @@ export function buildReportEmail(args: {
     )
     .join("");
 
+  // Table-based layout for e-mail clients. Direction is explicit on
+  // html/body/every table: RTL for Arabic pages, LTR for English.
+  // The logo is an inline CID attachment (see the server action), never
+  // an external URL, so it cannot render as a broken-image placeholder.
+  const dir = ar ? "rtl" : "ltr";
+  const alignStart = ar ? "right" : "left";
+  const fontStack = ar
+    ? "'Bahij TheSansArabic','Segoe UI',Tahoma,Arial,sans-serif"
+    : "'Segoe UI',Arial,Helvetica,sans-serif";
   const html = `<!doctype html>
-<html lang="${locale}" dir="${ar ? "rtl" : "ltr"}">
-<body style="margin:0;background:#f5f7f8;font-family:Arial,'Segoe UI',Tahoma,sans-serif;color:#171c36;line-height:1.7;">
-  <div style="max-width:640px;margin:0 auto;padding:24px 16px;">
-    <div style="background:#141936;border-radius:16px;padding:28px;color:#ffffff;">
-      <img src="${site}/shuru-logo.svg" alt="SHURU | شروع" width="150" style="display:block;background:#ffffff;border-radius:10px;padding:6px;" />
-      <p style="color:#a2e1de;font-size:13px;font-weight:700;letter-spacing:.05em;margin:18px 0 6px;">${escapeHtml(t("شروع · مركز التقييم المؤسسي", "SHURU · Institutional Assessment Center"))}</p>
-      <h1 style="margin:0;font-size:26px;line-height:1.4;">${escapeHtml(title)}</h1>
-      <p style="color:#c2c8dd;margin:10px 0 0;">${escapeHtml(t("تاريخ التقييم", "Assessment date"))}: ${escapeHtml(dateStr)} · ${escapeHtml(t("إصدار النموذج", "Model version"))}: <span dir="ltr">${escapeHtml(model.version)}</span></p>
-    </div>
-    <div style="background:#ffffff;border:1px solid #dde4e7;border-radius:16px;padding:24px;margin-top:16px;">
-      <p style="margin-top:0;">${escapeHtml(name ? t(`مرحبًا ${name}، إليك تقريرك المفصل.`, `Hello ${name}, here is your detailed report.`) : t("مرحبًا، إليك تقريرك المفصل.", "Hello, here is your detailed report."))}</p>
-      <p style="font-size:34px;font-weight:800;color:#141936;margin:8px 0 0;" dir="ltr">${formatPct(result.overall)}</p>
-      <p style="margin:2px 0 0;"><strong>${escapeHtml(t("المستوى", "Level"))} <span dir="ltr">${levelIdx + 1}/${levels.length}</span>: ${escapeHtml(txt(level.name))}</strong></p>
-      <p style="color:#3d4457;">${escapeHtml(txt(level.result))}</p>
-      ${result.criticalCount > 0 ? `<p style="background:#fff9f3;border:1px solid #ead7c4;border-radius:10px;padding:12px 14px;color:#734e2d;"><strong>${escapeHtml(t("فجوات تستحق الانتباه", "Gaps requiring attention"))}:</strong> <span dir="ltr">${result.criticalCount}</span> ${escapeHtml(t("ممارسات في أدنى مستويات التطبيق، حتى لو كانت الدرجة الإجمالية مرتفعة.", "practices at the lowest implementation levels, even if the overall score is high."))}</p>` : ""}
-      <h2 style="color:#141936;margin:24px 0 10px;">${escapeHtml(t("الأداء حسب الأبعاد", "Performance by dimension"))}</h2>
-      <table style="width:100%;border-collapse:collapse;font-size:15px;">
-        <thead><tr style="background:#f6f8f9;color:#626a7a;text-align:start;">
-          <th style="padding:10px 12px;text-align:start;">${escapeHtml(t("البُعد", "Dimension"))}</th>
-          <th style="padding:10px 12px;text-align:start;">${escapeHtml(t("الدرجة", "Score"))}</th>
-          <th style="padding:10px 12px;text-align:start;">${escapeHtml(t("الفجوة (نقطة مئوية)", "Gap (pp)"))}</th>
-          <th style="padding:10px 12px;text-align:start;">${escapeHtml(t("الأولوية", "Priority"))}</th>
-        </tr></thead>
-        <tbody>${dimRows}</tbody>
-      </table>
-      <h2 style="color:#141936;margin:24px 0 10px;">${escapeHtml(t("أولويات التحسين المخصصة", "Personalized improvement priorities"))}</h2>
-      <ol style="margin:0;padding-inline-start:20px;color:#3d4457;list-style:none;">${priorityItems}</ol>
-      <h2 style="color:#141936;margin:24px 0 4px;">${escapeHtml(t("خارطة التحسين 30 / 60 / 90 يومًا", "30 / 60 / 90-day improvement roadmap"))}</h2>
-      ${roadmapHtml}
-      <p style="margin:28px 0 0;">
-        <a href="${bookUrl}" style="display:inline-block;background:#3fa7a3;color:#141936;font-weight:700;text-decoration:none;border-radius:10px;padding:13px 22px;">${escapeHtml(t("احجز جلسة تشخيصية", "Book a diagnostic session"))}</a>
-        <a href="${servicesUrl}" style="display:inline-block;color:#141936;font-weight:700;text-decoration:none;border:1px solid #dde4e7;border-radius:10px;padding:13px 22px;margin-inline-start:8px;">${escapeHtml(t("اطلب خدماتنا", "Request our services"))}</a>
-      </p>
-    </div>
-    <div style="color:#626a7a;font-size:13px;padding:18px 6px;">
-      <p><strong>${escapeHtml(t("المنهجية:", "Methodology:"))}</strong> ${escapeHtml(txt(model.methodology.basis))}</p>
-      <p>${escapeHtml(t("تقييم ذاتي استرشادي لأغراض التوعية والتخطيط الأولي؛ ليس اعتمادًا ولا شهادة ولا مقارنة معيارية، ولم يُختبر سيكومتريًا أو يُعاير على عينة سوقية.", "An indicative self-assessment for awareness and initial planning; not accreditation, certification or a benchmark, and not psychometrically validated or market-calibrated."))}</p>
-      <p>SHURU | شروع · <a href="${site}" style="color:#1f7a76;">shuru.sa</a> · <a href="mailto:info@shuru.sa" style="color:#1f7a76;">info@shuru.sa</a></p>
-    </div>
-  </div>
+<html lang="${locale}" dir="${dir}" xmlns="http://www.w3.org/1999/xhtml">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>${escapeHtml(subject)}</title></head>
+<body dir="${dir}" style="margin:0;padding:0;background:#eef2f3;font-family:${fontStack};color:#171c36;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(t("تقريرك المفصل مرفق بصيغة PDF", "Your detailed report is attached as a PDF"))} · ${formatPct(result.overall)}</div>
+<table role="presentation" dir="${dir}" width="100%" cellpadding="0" cellspacing="0" style="background:#eef2f3;">
+<tr><td align="center" style="padding:28px 12px;">
+<table role="presentation" dir="${dir}" width="640" cellpadding="0" cellspacing="0" style="width:100%;max-width:640px;">
+  <tr><td style="background:#141936;border-radius:18px 18px 0 0;padding:30px 34px;">
+    <table role="presentation" dir="${dir}" cellpadding="0" cellspacing="0"><tr>
+      <td style="vertical-align:middle;"><img src="cid:shuru-symbol" alt="SHURU | شروع" width="52" height="76" style="display:block;border:0;" /></td>
+      <td style="vertical-align:middle;padding-inline-start:14px;color:#ffffff;">
+        <div dir="rtl" style="font-size:26px;font-weight:800;line-height:1.15;text-align:${alignStart};">شروع</div>
+        <div dir="ltr" style="font-size:17px;font-weight:800;letter-spacing:.14em;line-height:1.2;text-align:${alignStart};">SHURU</div>
+      </td>
+    </tr></table>
+    <p style="color:#a2e1de;font-size:13px;font-weight:700;margin:22px 0 6px;text-align:${alignStart};">${escapeHtml(t("شروع · مركز التقييم المؤسسي", "SHURU · Institutional Assessment Center"))}</p>
+    <h1 style="margin:0;color:#ffffff;font-size:27px;line-height:1.45;text-align:${alignStart};">${escapeHtml(title)}</h1>
+    <p style="color:#c2c8dd;font-size:14px;margin:10px 0 0;text-align:${alignStart};">${escapeHtml(t("تاريخ التقييم", "Assessment date"))}: ${escapeHtml(dateStr)} · ${escapeHtml(t("إصدار النموذج", "Model version"))}: <span dir="ltr">${escapeHtml(model.version)}</span></p>
+  </td></tr>
+  <tr><td style="background:#3fa7a3;height:6px;font-size:0;line-height:0;">&nbsp;</td></tr>
+  <tr><td dir="${dir}" style="background:#ffffff;padding:30px 34px;text-align:${alignStart};line-height:1.8;">
+    <p style="margin:0 0 6px;font-size:16px;">${escapeHtml(name ? t(`مرحبًا ${name}،`, `Hello ${name},`) : t("مرحبًا،", "Hello,"))}</p>
+    <p style="margin:0 0 18px;color:#3d4457;">${escapeHtml(t("إليك تقريرك المفصل. تجد نسخة PDF منه مرفقة بهذا البريد.", "Here is your detailed report. A PDF copy is attached to this e-mail."))}</p>
+    <table role="presentation" dir="${dir}" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f8f9;border:1px solid #dde4e7;border-radius:14px;">
+      <tr>
+        <td style="padding:20px 24px;vertical-align:middle;width:170px;text-align:center;">
+          <div dir="ltr" style="font-size:46px;font-weight:800;color:#141936;line-height:1.1;">${formatPct(result.overall)}</div>
+          <div style="color:#626a7a;font-size:13px;">${escapeHtml(t("درجة النضج الإجمالية", "Overall maturity score"))}</div>
+        </td>
+        <td style="padding:20px 24px;vertical-align:middle;text-align:${alignStart};">
+          <div style="font-size:18px;font-weight:800;color:#1f7a76;">${escapeHtml(t("المستوى", "Level"))} <span dir="ltr">${levelIdx + 1}/${levels.length}</span>: ${escapeHtml(txt(level.name))}</div>
+          <div style="color:#3d4457;margin-top:6px;">${escapeHtml(txt(level.result))}</div>
+        </td>
+      </tr>
+    </table>
+    ${result.criticalCount > 0 ? `<p style="background:#fff9f3;border:1px solid #ead7c4;border-radius:10px;padding:12px 16px;color:#734e2d;margin:16px 0 0;"><strong>${escapeHtml(t("فجوات تستحق الانتباه", "Gaps requiring attention"))}:</strong> <span dir="ltr">${result.criticalCount}</span> ${escapeHtml(t("ممارسات في أدنى مستويات التطبيق، حتى لو كانت الدرجة الإجمالية مرتفعة.", "practices at the lowest implementation levels, even if the overall score is high."))}</p>` : ""}
+    <h2 style="color:#141936;font-size:20px;margin:28px 0 10px;text-align:${alignStart};">${escapeHtml(t("الأداء حسب الأبعاد", "Performance by dimension"))}</h2>
+    <table role="presentation" dir="${dir}" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:15px;">
+      <thead><tr style="background:#141936;color:#ffffff;">
+        <th align="${alignStart}" style="padding:11px 14px;text-align:${alignStart};border-radius:${ar ? "0 10px 0 0" : "10px 0 0 0"};">${escapeHtml(t("البُعد", "Dimension"))}</th>
+        <th align="center" style="padding:11px 14px;">${escapeHtml(t("الدرجة", "Score"))}</th>
+        <th align="center" style="padding:11px 14px;">${escapeHtml(t("الفجوة (نقطة مئوية)", "Gap (pp)"))}</th>
+        <th align="center" style="padding:11px 14px;border-radius:${ar ? "10px 0 0 0" : "0 10px 0 0"};">${escapeHtml(t("الأولوية", "Priority"))}</th>
+      </tr></thead>
+      <tbody>${dimRows}</tbody>
+    </table>
+    <h2 style="color:#141936;font-size:20px;margin:28px 0 10px;text-align:${alignStart};">${escapeHtml(t("أولويات التحسين المخصصة", "Personalized improvement priorities"))}</h2>
+    <ol dir="${dir}" style="margin:0;padding-inline-start:22px;color:#3d4457;text-align:${alignStart};">${priorityItems}</ol>
+    <h2 style="color:#141936;font-size:20px;margin:28px 0 4px;text-align:${alignStart};">${escapeHtml(t("خارطة التحسين 30 / 60 / 90 يومًا", "30 / 60 / 90-day improvement roadmap"))}</h2>
+    ${roadmapHtml}
+    <table role="presentation" dir="${dir}" cellpadding="0" cellspacing="0" style="margin-top:30px;"><tr>
+      <td style="background:#3fa7a3;border-radius:11px;"><a href="${bookUrl}" style="display:inline-block;color:#141936;font-weight:800;text-decoration:none;padding:14px 24px;font-size:15px;">${escapeHtml(t("احجز جلسة تشخيصية", "Book a diagnostic session"))}</a></td>
+      <td style="padding-inline-start:10px;"><a href="${servicesUrl}" style="display:inline-block;color:#141936;font-weight:800;text-decoration:none;border:1px solid #c9d4d8;border-radius:11px;padding:13px 24px;font-size:15px;">${escapeHtml(t("اطلب خدماتنا", "Request our services"))}</a></td>
+    </tr></table>
+  </td></tr>
+  <tr><td dir="${dir}" style="background:#f6f8f9;border-radius:0 0 18px 18px;padding:22px 34px;color:#626a7a;font-size:13px;line-height:1.75;text-align:${alignStart};">
+    <p style="margin:0 0 8px;"><strong style="color:#141936;">${escapeHtml(t("المنهجية:", "Methodology:"))}</strong> ${escapeHtml(txt(model.methodology.basis))}</p>
+    <p style="margin:0 0 8px;">${escapeHtml(t("تقييم ذاتي استرشادي لأغراض التوعية والتخطيط الأولي؛ ليس اعتمادًا ولا شهادة ولا مقارنة معيارية، ولم يُختبر سيكومتريًا أو يُعاير على عينة سوقية.", "An indicative self-assessment for awareness and initial planning; not accreditation, certification or a benchmark, and not psychometrically validated or market-calibrated."))}</p>
+    <p style="margin:0;">SHURU | شروع · <a href="${site}" style="color:#1f7a76;text-decoration:none;">shuru.sa</a> · <a href="mailto:info@shuru.sa" style="color:#1f7a76;text-decoration:none;">info@shuru.sa</a></p>
+  </td></tr>
+</table>
+</td></tr>
+</table>
 </body>
 </html>`;
 
