@@ -487,15 +487,15 @@ export function AssessmentEngine({
       {screen === "results" && result && (
         <>
           {/* Print/PDF-only report header (AC-06): original SHURU logo asset
-              (public/shuru-logo.svg, byte-identical copy of the supplied
+              (public/%D8%B4%D8%B9%D8%A7%D8%B1%20%D8%A8%D8%AF%D9%88%D9%86%20%D8%AE%D9%84%D9%81%D9%8A%D8%A9-01.png, byte-identical copy of the supplied
               brand vector), model name/version, assessment date,
               methodology and indicative disclaimer. Hidden on screen. */}
-          <span className={styles["print-running-logo"]} aria-hidden="true"><Image src="/shuru-logo.svg" alt="SHURU" width={180} height={90} unoptimized /></span>
+          <span className={styles["print-running-logo"]} aria-hidden="true"><Image src="/%D8%B4%D8%B9%D8%A7%D8%B1%20%D8%A8%D8%AF%D9%88%D9%86%20%D8%AE%D9%84%D9%81%D9%8A%D8%A9-01.png" alt="SHURU" width={180} height={90} unoptimized /></span>
           <div className={`${styles.wrap} ${styles["print-header"]}`} aria-hidden="true">
             <div className={styles["print-header-top"]}>
               <span className={styles["print-logo"]}>
                 <Image
-                  src="/shuru-logo.svg"
+                  src="/%D8%B4%D8%B9%D8%A7%D8%B1%20%D8%A8%D8%AF%D9%88%D9%86%20%D8%AE%D9%84%D9%81%D9%8A%D8%A9-01.png"
                   alt=""
                   width={180}
                   height={90}
@@ -527,7 +527,7 @@ export function AssessmentEngine({
             <div className={styles.wrap}>
               <div>
                 <span className={styles["result-logo"]}>
-                  <Image src="/shuru-logo.svg" alt="SHURU | شروع" width={300} height={300} unoptimized />
+                  <Image src="/%D8%B4%D8%B9%D8%A7%D8%B1%20%D8%A8%D8%AF%D9%88%D9%86%20%D8%AE%D9%84%D9%81%D9%8A%D8%A9-01.png" alt="SHURU | شروع" width={300} height={300} unoptimized />
                 </span>
                 <div className={styles.eyebrow}>SHURU · ASSESSMENT CENTER</div>
                 <h1>{txt(model.title)}</h1>
