@@ -5,7 +5,7 @@
 // only if the user requests the detailed report by e-mail after the result,
 // with explicit consent. Starting never requires registration.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-
+import Image from "next/image";
 import { questionCount, resolveLevels, type AssessmentModel, type Localized } from "@/lib/assessment/types";
 import {
   archiveKey,
@@ -26,6 +26,7 @@ import {
   type Priority,
 } from "@/lib/assessment/calc";
 import { sendAssessmentReport } from "@/lib/actions/assessment-report";
+import { recordAssessmentCompletion } from "@/lib/actions/assessment-completion";
 import styles from "./assessment.module.css";
 type Screen = "home" | "quiz" | "results";
 
@@ -103,10 +104,13 @@ export function AssessmentEngine({
   const [reportEmail, setReportEmail] = useState("");
   const [reportName, setReportName] = useState("");
   const [reportConsent, setReportConsent] = useState(false);
+  // Separate OPTIONAL consent for SHURU to follow up; off by default.
+  const [contactConsent, setContactConsent] = useState(false);
   const [reportHoneypot, setReportHoneypot] = useState("");
   const [reportState, setReportState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [reportError, setReportError] = useState("");
   const lastChooseAtRef = useRef(0);
+  const recordedRef = useRef(false);
   const questionRef = useRef<HTMLHeadingElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -187,6 +191,15 @@ export function AssessmentEngine({
     return () => window.removeEventListener("beforeprint", stamp);
   }, [screen, ar]);
 
+  // Private register: record completion once when the result is shown
+  // (anonymous; identity only via the report e-mail form below).
+  useEffect(() => {
+    if (screen !== "results" || !complete || recordedRef.current) return;
+    recordedRef.current = true;
+    void recordAssessmentCompletion({ slug: model.slug, locale: ar ? "ar" : "en", answers });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screen, complete]);
+
   const goto = (s: Screen) => {
     setScreen(s);
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
@@ -244,12 +257,14 @@ export function AssessmentEngine({
     setSessionNotice(false);
     setAnswers(Array(TOTAL).fill(null));
     setStep(0);
+    recordedRef.current = false;
     goto("home");
   };
   const confirmRestart = () => {
     dialogRef.current?.close();
     setAnswers(Array(TOTAL).fill(null));
     setStep(0);
+    recordedRef.current = false;
     goto("quiz");
   };
 
@@ -279,6 +294,7 @@ export function AssessmentEngine({
         email,
         name: reportName.trim() || undefined,
         consent: reportConsent,
+        contactConsent,
         locale,
         modelSlug: model.slug,
         answers: answers as number[],
@@ -296,11 +312,11 @@ export function AssessmentEngine({
             ? t("يلزم الموافقة على إرسال التقرير إلى بريدك.", "Consent is required to send the report to your e-mail.")
             : res.error === "rate_limited"
               ? t("أُرسل التقرير عدة مرات؛ انتظر قليلًا ثم حاول مجددًا.", "The report was sent several times; please wait a while and try again.")
-              : t("تعذّر إرسال التقرير الآن. يمكنك طباعته أو حفظه PDF، أو المحاولة مجددًا.", "The report could not be sent right now. You can print/save it as PDF, or try again."),
+              : t("تعذّر إرسال التقرير الآن. حاول مجددًا بعد قليل.", "The report could not be sent right now. Please try again shortly."),
       );
     } catch {
       setReportState("error");
-      setReportError(t("تعذّر إرسال التقرير الآن. يمكنك طباعته أو حفظه PDF، أو المحاولة مجددًا.", "The report could not be sent right now. You can print/save it as PDF, or try again."));
+      setReportError(t("تعذّر إرسال التقرير الآن. حاول مجددًا بعد قليل.", "The report could not be sent right now. Please try again shortly."));
     }
   };
 
@@ -416,8 +432,8 @@ export function AssessmentEngine({
                 <div>
                   <strong>{t("قبل البدء:", "Before you begin:")}</strong>{" "}
                   {t(
-                    "أجب بحسب الممارسات الفعلية لا المخطط لها. هذا نموذج ذاتي تجريبي وليس شهادة أو تقييمًا معتمدًا. تُحفظ الإجابات محليًا في متصفحك، ولا تُرسل إلى شروع إلا إذا طلبت التقرير المفصل بالبريد بعد النتيجة ووافقت على ذلك.",
-                    "Answer based on actual practices, not anticipated ones. This experimental self-assessment is not a certification or accredited assessment. Answers are stored in your browser and are sent to SHURU only if you request the detailed report by e-mail after the result and consent to it.",
+                    "أجب بحسب الممارسات الفعلية لا المخطط لها. هذا نموذج ذاتي تجريبي وليس شهادة أو تقييمًا معتمدًا. تُحفظ إجاباتك في متصفحك. عند إتمام التقييم يُسجَّل إكماله مجهولًا (النموذج والنتيجة والوقت) لأغراض إحصائية، ولا يُربط باسمك أو بريدك إلا إذا طلبت التقرير المفصل بالبريد.",
+                    "Answer based on actual practices, not anticipated ones. This experimental self-assessment is not a certification or accredited assessment. Your answers stay in your browser. Completing the assessment records an anonymous completion (model, score and time) for statistics; it is linked to your name or e-mail only if you request the detailed report by e-mail.",
                   )}
                 </div>
               </div>
@@ -543,14 +559,23 @@ export function AssessmentEngine({
       {screen === "results" && !result && (<section className={`${styles.wrap} ${styles.results}`}><div className={styles.panel}><h2>{t("أكمل الإجابات لعرض النتيجة","Complete answers to view results")}</h2><p className={styles.muted}>{count}/{TOTAL}</p><button className={styles.primary} onClick={() => { setStep(Math.max(0, answers.findIndex((v) => v === null))); goto("quiz"); }}>{t("متابعة التقييم","Resume assessment")}</button></div></section>)}
       {screen === "results" && result && (
         <>
-          {/* Print/PDF-only report header (AC-06): no logo
-              (publicthe site header logo, byte-identical copy of the supplied
+          {/* Print/PDF-only report header (AC-06): original SHURU logo asset
+              (public/shuru-logo.svg, byte-identical copy of the supplied
               brand vector), model name/version, assessment date,
               methodology and indicative disclaimer. Hidden on screen. */}
-          
+          <span className={styles["print-running-logo"]} aria-hidden="true"><Image src="https://shuru-bkt.s3.eu-west-3.amazonaws.com/IMG_8220_3000ef617d.png" alt="SHURU" width={180} height={90} unoptimized /></span>
           <div className={`${styles.wrap} ${styles["print-header"]}`} aria-hidden="true">
-            <div className={styles["print-header-top"]}><span className={styles["print-logo"]}><img src="https://shuru-bkt.s3.eu-west-3.amazonaws.com/IMG_8220_3000ef617d.png" alt="شروع SHURU" width={180} /></span>
-              
+            <div className={styles["print-header-top"]}>
+              <span className={styles["print-logo"]}>
+                <Image
+                  src="https://shuru-bkt.s3.eu-west-3.amazonaws.com/IMG_8220_3000ef617d.png"
+                  alt=""
+                  width={180}
+                  height={90}
+                  unoptimized
+                  loading="eager"
+                />
+              </span>
               <div className={styles["print-header-meta"]}>
                 <p className={styles["print-eyebrow"]}>
                   {t("شروع · مركز التقييم المؤسسي", "SHURU · Institutional Assessment Center")}
@@ -582,9 +607,6 @@ export function AssessmentEngine({
               <div className={styles.actions}>
                 <button className={styles.ghost} onClick={() => { setStep(0); goto("quiz"); }}>
                   {t("مراجعة الإجابات", "Review answers")}
-                </button>
-                <button className={styles.primary} onClick={() => window.print()}>
-                  {t("طباعة / حفظ PDF", "Print / save PDF")}
                 </button>
               </div>
             </div>
@@ -770,15 +792,15 @@ export function AssessmentEngine({
                 <h2>{t("أرسل التقرير المفصل إلى بريدك", "Send the detailed report to your e-mail")}</h2>
                 <p>
                   {t(
-                    "نتيجتك كاملة أمامك الآن بلا تسجيل. إن رغبت، نرسل نسخة مفصلة إلى بريدك تشمل الأبعاد والفجوات والأولويات وخارطة 30/60/90 يومًا.",
-                    "Your full result is above, with no registration. If you wish, we will e-mail a detailed copy with dimensions, gaps, priorities and the 30/60/90-day roadmap.",
+                    "نتيجتك كاملة أمامك الآن بلا تسجيل. إن رغبت، نرسل نسخة مفصلة إلى بريدك مع ملف PDF مرفق، تشمل الأبعاد والفجوات والأولويات وخارطة 30/60/90 يومًا.",
+                    "Your full result is above, with no registration. If you wish, we will e-mail a detailed copy with a PDF attached, covering dimensions, gaps, priorities and the 30/60/90-day roadmap.",
                   )}
                 </p>
                 {reportState === "sent" ? (
                   <p className={styles["report-status-ok"]} role="status">
                     {t(
-                      "أُرسل التقرير إلى بريدك. إن لم يصلك خلال دقائق، تحقق من مجلد الرسائل غير المرغوبة.",
-                      "The report was sent to your e-mail. If it does not arrive within a few minutes, check your spam folder.",
+                      "أُرسل التقرير مع ملف PDF إلى بريدك. إن لم يصلك خلال دقائق، تحقق من مجلد الرسائل غير المرغوبة.",
+                      "The report was sent to your e-mail with a PDF attached. If it does not arrive within a few minutes, check your spam folder.",
                     )}
                   </p>
                 ) : (
@@ -828,8 +850,21 @@ export function AssessmentEngine({
                       />
                       <span>
                         {t(
-                          "أوافق على إرسال التقرير المفصل إلى بريدي، وعلى تواصل شروع معي بخصوص النتيجة. تُرسل إجاباتي إلى شروع لهذا الغرض فقط عند الإرسال.",
-                          "I agree to receive the detailed report by e-mail and to SHURU following up about the result. My answers are sent to SHURU for this purpose only, when I submit.",
+                          "أوافق على إرسال التقرير المفصل مع ملف PDF إلى بريدي. تُستخدم إجاباتي لإعداد التقرير عند الإرسال فقط.",
+                          "I agree to receive the detailed report with a PDF attached by e-mail. My answers are used to prepare the report when I submit.",
+                        )}
+                      </span>
+                    </label>
+                    <label className={styles["report-consent"]}>
+                      <input
+                        type="checkbox"
+                        checked={contactConsent}
+                        onChange={(e) => setContactConsent(e.target.checked)}
+                      />
+                      <span>
+                        {t(
+                          "اختياري: أوافق على تواصل شروع معي بخصوص نتيجتي. بدونه يصلك التقرير فقط ولا يتواصل معك أحد.",
+                          "Optional: I agree to SHURU following up about my result. Without it, you only receive the report and nobody contacts you.",
                         )}
                       </span>
                     </label>
@@ -875,16 +910,10 @@ export function AssessmentEngine({
             </details>
 
             <div className={`${styles.actions} ${styles["result-actions"]}`}>
-              <button className={styles.primary} onClick={() => window.print()}>
-                {t("طباعة / حفظ PDF", "Print / save PDF")}
-              </button>
               <button className={styles.secondary} onClick={restart}>
                 {t("بدء تقييم جديد", "Start new assessment")}
               </button>
             </div>
-            <p className={styles.helper}>
-              {t("لحفظ تقريرك استخدم خيار «حفظ بتنسيق PDF» في نافذة الطباعة.", "To save your report, select “Save as PDF” in the print dialog.")}
-            </p>
           </div>
         </>
       )}

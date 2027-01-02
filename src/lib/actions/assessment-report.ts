@@ -5,12 +5,17 @@
 // answers reach the server only when the user submits this form with
 // explicit consent. The result is recomputed server-side from the
 // authoritative model (CMS/bundled catalog) — client scores are ignored.
+import fs from "fs";
+import path from "path";
 import nodemailer from "nodemailer";
 import { headers } from "next/headers";
 import { evaluate, isComplete } from "@/lib/assessment/calc";
 import { buildReportEmail, isValidEmail, type ReportLocale } from "@/lib/assessment/report-email";
+import { buildReportPdf, reportPdfFilename } from "@/lib/assessment/report-pdf";
 import { getAssessmentModel } from "@/lib/assessment/strapi";
 import { resolveLevels } from "@/lib/assessment/types";
+import { maturityIndex } from "@/lib/assessment/calc";
+import { recordCompletion } from "@/lib/assessment/completion-registry";
 
 export type AssessmentReportResult =
   | { success: true }
@@ -30,7 +35,7 @@ export type AssessmentReportResult =
 // In-process rate limits (per instance): enough to stop form abuse /
 // duplicate-click storms without a new dependency or store.
 const HOUR = 60 * 60 * 1000;
-const hits = new Map<string, number[]>();
+const hits = new Map<string, number[]>(); const inFlightReports = new Set<string>(); const sentReports = new Map<string, number>(); const DEDUPE_WINDOW_MS = 10 * 60 * 1000;
 
 function rateLimited(key: string, limit: number, now: number): boolean {
   const recent = (hits.get(key) ?? []).filter((at) => now - at < HOUR);
@@ -49,7 +54,11 @@ function rateLimited(key: string, limit: number, now: number): boolean {
 export async function sendAssessmentReport(data: {
   email: string;
   name?: string;
+  /** Required: consent to send the detailed report (with PDF) by e-mail. */
   consent: boolean;
+  /** Optional, separate: consent for SHURU to follow up about the result.
+      Only then does the team receive a copy (BCC). Default: no contact. */
+  contactConsent?: boolean;
   locale: ReportLocale;
   modelSlug: string;
   answers: number[];
@@ -106,7 +115,21 @@ export async function sendAssessmentReport(data: {
     return { success: false, error: "smtp_unavailable" };
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://shuru.sa";
+  const dedupeKey = `${email}|${data.modelSlug}|${data.locale}|${answers.join(",")}`; const lastSentAt = sentReports.get(dedupeKey); if (inFlightReports.has(dedupeKey) || (lastSentAt && Date.now() - lastSentAt < DEDUPE_WINDOW_MS)) return { success: true }; inFlightReports.add(dedupeKey); const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://shuru.sa";
+  let pdf: Buffer;
+  try {
+    pdf = await buildReportPdf({
+      model,
+      result,
+      locale: data.locale,
+      name,
+      date: new Date(),
+    });
+  } catch (error) {
+    console.error("Assessment report PDF generation failed:", error);
+    inFlightReports.delete(dedupeKey); return { success: false, error: "send_failed" };
+  }
+  const symbolPath = path.join(process.cwd(), "public", "shuru-symbol.png");
   const report = buildReportEmail({
     model,
     result,
@@ -129,17 +152,52 @@ export async function sendAssessmentReport(data: {
       // spoofed senders); replies go to the SHURU inbox.
       from: `"SHURU | شروع" <${smtpUser}>`,
       to: email,
-      // Lead copy: the consent text covers SHURU following up on the
-      // result, so the team receives the same report the user asked for.
-      bcc: "info@shuru.sa",
+      // Lead copy ONLY with the separate optional contact consent.
+      ...(data.contactConsent === true ? { bcc: "info@shuru.sa" } : {}),
       replyTo: "info@shuru.sa",
       subject: report.subject,
       text: report.text,
       html: report.html,
+      attachments: [
+        {
+          filename: reportPdfFilename(model, data.locale),
+          content: pdf,
+          contentType: "application/pdf",
+        },
+        // Inline logo (CID) so it renders without any external URL.
+        ...(fs.existsSync(symbolPath)
+          ? [
+              {
+                filename: "shuru-symbol.png",
+                path: symbolPath,
+                cid: "shuru-symbol",
+                contentType: "image/png",
+                contentDisposition: "inline" as const,
+              },
+            ]
+          : []),
+      ],
     });
-    return { success: true };
+    // Private register: identity record (user submitted the form).
+    await recordCompletion({
+      modelSlug: model.slug,
+      modelTitle: data.locale === "ar" ? model.title.ar : model.title.en,
+      locale: data.locale,
+      score: Math.round(result.overall * 10) / 10,
+      level: maturityIndex(result.overall, levelCount) + 1,
+      dimensionScores: result.dimensions.map((d, i) => ({
+        dimension: data.locale === "ar" ? model.dimensions[i].short.ar : model.dimensions[i].short.en,
+        score: Math.round(d.pct * 10) / 10,
+      })),
+      name: name || undefined,
+      email,
+      reportRequested: true,
+      contactConsent: data.contactConsent === true,
+      source: "report-email",
+    });
+    sentReports.set(dedupeKey, Date.now()); inFlightReports.delete(dedupeKey); return { success: true };
   } catch (error) {
     console.error("Assessment report send failed:", error);
-    return { success: false, error: "send_failed" };
+    inFlightReports.delete(dedupeKey); return { success: false, error: "send_failed" };
   }
 }

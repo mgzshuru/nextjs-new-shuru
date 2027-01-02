@@ -64,7 +64,7 @@ export default async function AssessmentsPage({
             </li>
             <li>
               <strong>{t("فوري", "Instant")}</strong>
-              <span>{t("نتيجة وتقرير PDF", "result & PDF report")}</span>
+              <span>{t("تقرير مفصل بالبريد مع PDF", "detailed report by e-mail with PDF")}</span>
             </li>
           </ul>
         </div>
@@ -138,8 +138,8 @@ export default async function AssessmentsPage({
             <div>
               <strong>{t("تنبيه منهجي:", "Methodology note:")}</strong>{" "}
               {t(
-                "هذه تقييمات ذاتية استرشادية لأغراض التوعية والتخطيط الأولي، وليست اعتمادًا أو شهادة أو مقارنة معيارية. تُحفظ إجاباتك محليًا في متصفحك، ولا تُرسل إلى شروع إلا إذا طلبت التقرير المفصل بالبريد بعد النتيجة ووافقت على ذلك.",
-                "These are indicative self-assessments for awareness and initial planning — not accreditation, certification or a benchmark. Your answers are stored locally in your browser and are sent to SHURU only if you request the detailed report by e-mail after the result and consent to it.",
+                "هذه تقييمات ذاتية استرشادية لأغراض التوعية والتخطيط الأولي، وليست اعتمادًا أو شهادة أو مقارنة معيارية. تُحفظ إجاباتك في متصفحك، ويُسجَّل إكمال التقييم مجهولًا لأغراض إحصائية، ولا يُربط بهويتك إلا إذا طلبت التقرير المفصل بالبريد.",
+                "These are indicative self-assessments for awareness and initial planning — not accreditation, certification or a benchmark. Your answers stay in your browser; completing an assessment records an anonymous completion for statistics, linked to your identity only if you request the detailed report by e-mail.",
               )}
             </div>
           </div>
