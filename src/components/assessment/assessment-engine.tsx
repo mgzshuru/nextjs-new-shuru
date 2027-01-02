@@ -5,7 +5,7 @@
 // only if the user requests the detailed report by e-mail after the result,
 // with explicit consent. Starting never requires registration.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
+
 import { questionCount, resolveLevels, type AssessmentModel, type Localized } from "@/lib/assessment/types";
 import {
   archiveKey,
@@ -544,21 +544,14 @@ export function AssessmentEngine({
       {screen === "results" && result && (
         <>
           {/* Print/PDF-only report header (AC-06): original SHURU logo asset
-              (public/shuru-logo.svg, byte-identical copy of the supplied
+              (publicthe site header logo, byte-identical copy of the supplied
               brand vector), model name/version, assessment date,
               methodology and indicative disclaimer. Hidden on screen. */}
-          <span className={styles["print-running-logo"]} aria-hidden="true"><Image src="/shuru-logo.svg" alt="SHURU" width={180} height={90} unoptimized /></span>
+          <span className={styles["print-running-logo"]} aria-hidden="true"></span>
           <div className={`${styles.wrap} ${styles["print-header"]}`} aria-hidden="true">
             <div className={styles["print-header-top"]}>
               <span className={styles["print-logo"]}>
-                <Image
-                  src="/shuru-logo.svg"
-                  alt=""
-                  width={180}
-                  height={90}
-                  unoptimized
-                  loading="eager"
-                />
+                
               </span>
               <div className={styles["print-header-meta"]}>
                 <p className={styles["print-eyebrow"]}>
@@ -584,7 +577,7 @@ export function AssessmentEngine({
             <div className={styles.wrap}>
               <div>
                 <span className={styles["result-logo"]}>
-                  <Image src="/shuru-logo.svg" alt="SHURU | شروع" width={300} height={300} unoptimized />
+                  
                 </span>
                 <div className={styles.eyebrow}>SHURU · ASSESSMENT CENTER</div>
                 <h1>{txt(model.title)}</h1>
