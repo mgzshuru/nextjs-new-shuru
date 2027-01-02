@@ -64,7 +64,7 @@ export default async function AssessmentsPage({
             </li>
             <li>
               <strong>{t("فوري", "Instant")}</strong>
-              <span>{t("نتيجة وتقرير PDF", "result & PDF report")}</span>
+              <span>{t("تقرير مفصل بالبريد مع PDF", "detailed report by e-mail with PDF")}</span>
             </li>
           </ul>
         </div>
