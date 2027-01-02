@@ -39,7 +39,7 @@ export default async function AssessmentRegisterPage({
       {error && <p style={{ color: "crimson" }}>{error}</p>}
       <div style={{ overflowX: "auto" }}>
       <table style={{ borderCollapse: "collapse", width: "100%", fontSize: 14 }}>
-        <thead><tr>{[ar?"الوقت":"Time",ar?"النموذج":"Model",ar?"النتيجة":"Score",ar?"المستوى":"Level",ar?"الاسم":"Name",ar?"البريد":"E-mail",ar?"طلب تقرير":"Report",ar?"موافقة تواصل":"Contact consent"].map(h=><th key={h} style={{border:"1px solid #ccc",padding:8,textAlign:"start",background:"#141936",color:"#fff"}}>{h}</th>)}</tr></thead>
+        <thead><tr>{[ar?"الوقت":"Time",ar?"النموذج":"Model",ar?"النتيجة":"Score",ar?"المستوى":"Level",ar?"الاسم":"Name",ar?"البريد":"E-mail",ar?"طلب تقرير":"Report"].map(h=><th key={h} style={{border:"1px solid #ccc",padding:8,textAlign:"start",background:"#141936",color:"#fff"}}>{h}</th>)}</tr></thead>
         <tbody>
           {rows.map((raw) => { const r = raw as Record<string, string | number | boolean | undefined>; return (
             <tr key={String(r.id ?? r.documentId ?? r.createdAt)}>
@@ -50,7 +50,6 @@ export default async function AssessmentRegisterPage({
               <td style={{border:"1px solid #ccc",padding:8}}>{r.name || "—"}</td>
               <td style={{border:"1px solid #ccc",padding:8}} dir="ltr">{r.email || "—"}</td>
               <td style={{border:"1px solid #ccc",padding:8}}>{r.reportRequested ? "✓" : "—"}</td>
-              <td style={{border:"1px solid #ccc",padding:8}}>{r.contactConsent ? "✓" : "—"}</td>
             </tr>
           ); })}
         </tbody>
