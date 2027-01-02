@@ -6,6 +6,7 @@
 // explicit consent. The result is recomputed server-side from the
 // authoritative model (CMS/bundled catalog) — client scores are ignored.
 import fs from "fs";
+import { createHash } from "crypto";
 import path from "path";
 import nodemailer from "nodemailer";
 import { headers } from "next/headers";
@@ -35,7 +36,7 @@ export type AssessmentReportResult =
 // In-process rate limits (per instance): enough to stop form abuse /
 // duplicate-click storms without a new dependency or store.
 const HOUR = 60 * 60 * 1000;
-const hits = new Map<string, number[]>(); const inFlightReports = new Set<string>(); const sentReports = new Map<string, number>(); const DEDUPE_WINDOW_MS = 10 * 60 * 1000;
+const hits = new Map<string, number[]>();
 
 function rateLimited(key: string, limit: number, now: number): boolean {
   const recent = (hits.get(key) ?? []).filter((at) => now - at < HOUR);
@@ -51,14 +52,24 @@ function rateLimited(key: string, limit: number, now: number): boolean {
   return false;
 }
 
+// Idempotency lock: at most ONE e-mail per report request, however many
+// times it is submitted (double-click, retry, remount, concurrent calls).
+// Keyed by the client idempotency key AND by a content hash
+// (e-mail + locale + model + answers), so a regenerated client key still
+// dedupes. Concurrent duplicates await the in-flight send and return its
+// result; successful sends are remembered for 24h. Failures are not
+// cached, so a genuine retry after an error still works.
+const DEDUP_TTL = 24 * 60 * 60 * 1000;
+const inFlight = new Map<string, Promise<AssessmentReportResult>>();
+const sentAt = new Map<string, number>();
+
 export async function sendAssessmentReport(data: {
   email: string;
   name?: string;
   /** Required: consent to send the detailed report (with PDF) by e-mail. */
   consent: boolean;
-  /** Optional, separate: consent for SHURU to follow up about the result.
-      Only then does the team receive a copy (BCC). Default: no contact. */
-  contactConsent?: boolean;
+  /** Client-generated idempotency key for this report request. */
+  idempotencyKey?: string;
   locale: ReportLocale;
   modelSlug: string;
   answers: number[];
@@ -89,6 +100,38 @@ export async function sendAssessmentReport(data: {
     return { success: false, error: "invalid_request" };
   }
 
+  const contentKey =
+    "content:" +
+    createHash("sha256")
+      .update([email, data.locale, data.modelSlug, data.answers.join(",")].join("|"))
+      .digest("hex");
+  const clientKey =
+    typeof data.idempotencyKey === "string" && /^[A-Za-z0-9-]{8,128}$/.test(data.idempotencyKey)
+      ? `client:${data.idempotencyKey}`
+      : null;
+  const keys = clientKey ? [clientKey, contentKey] : [contentKey];
+  const nowMs = Date.now();
+  for (const [k, at] of sentAt) if (nowMs - at >= DEDUP_TTL) sentAt.delete(k);
+  if (keys.some((k) => sentAt.has(k))) return { success: true }; // already sent once
+  const existing = keys.map((k) => inFlight.get(k)).find(Boolean);
+  if (existing) return existing; // concurrent duplicate: same single send
+  const promise = doSend(data, email, name, contentKey);
+  for (const k of keys) inFlight.set(k, promise);
+  try {
+    const result = await promise;
+    if (result.success) for (const k of keys) sentAt.set(k, Date.now());
+    return result;
+  } finally {
+    for (const k of keys) if (inFlight.get(k) === promise) inFlight.delete(k);
+  }
+}
+
+async function doSend(
+  data: Parameters<typeof sendAssessmentReport>[0],
+  email: string,
+  name: string | undefined,
+  contentKey: string,
+): Promise<AssessmentReportResult> {
   const now = Date.now();
   const forwarded = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim();
   if (rateLimited(`email:${email}`, 3, now) || (forwarded && rateLimited(`ip:${forwarded}`, 10, now))) {
@@ -115,7 +158,7 @@ export async function sendAssessmentReport(data: {
     return { success: false, error: "smtp_unavailable" };
   }
 
-  const dedupeKey = `${email}|${data.modelSlug}|${data.locale}|${(data.answers ?? []).join(",")}`; const lastSentAt = sentReports.get(dedupeKey); if (inFlightReports.has(dedupeKey) || (lastSentAt && Date.now() - lastSentAt < DEDUPE_WINDOW_MS)) return { success: true }; inFlightReports.add(dedupeKey); const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://shuru.sa";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://shuru.sa";
   let pdf: Buffer;
   try {
     pdf = await buildReportPdf({
@@ -127,9 +170,9 @@ export async function sendAssessmentReport(data: {
     });
   } catch (error) {
     console.error("Assessment report PDF generation failed:", error);
-    inFlightReports.delete(dedupeKey); return { success: false, error: "send_failed" };
+    return { success: false, error: "send_failed" };
   }
-  const symbolPath = path.join(process.cwd(), "public", "shuru-symbol.png");
+  const logoPath = path.join(process.cwd(), "public", "shuru-logo.png");
   const report = buildReportEmail({
     model,
     result,
@@ -152,9 +195,9 @@ export async function sendAssessmentReport(data: {
       // spoofed senders); replies go to the SHURU inbox.
       from: `"SHURU | شروع" <${smtpUser}>`,
       to: email,
-      // Lead copy ONLY with the separate optional contact consent.
-      ...(data.contactConsent === true ? { bcc: "info@shuru.sa" } : {}),
       replyTo: "info@shuru.sa",
+      // Deterministic Message-ID for this exact report request.
+      messageId: `<assessment-${contentKey.slice("content:".length, "content:".length + 32)}@shuru.sa>`,
       subject: report.subject,
       text: report.text,
       html: report.html,
@@ -165,12 +208,12 @@ export async function sendAssessmentReport(data: {
           contentType: "application/pdf",
         },
         // Inline logo (CID) so it renders without any external URL.
-        ...(fs.existsSync(symbolPath)
+        ...(fs.existsSync(logoPath)
           ? [
               {
-                filename: "shuru-symbol.png",
-                path: symbolPath,
-                cid: "shuru-symbol",
+                filename: "shuru-logo.png",
+                path: logoPath,
+                cid: "shuru-logo",
                 contentType: "image/png",
                 contentDisposition: "inline" as const,
               },
@@ -192,12 +235,11 @@ export async function sendAssessmentReport(data: {
       name: name || undefined,
       email,
       reportRequested: true,
-      contactConsent: data.contactConsent === true,
       source: "report-email",
     });
-    sentReports.set(dedupeKey, Date.now()); inFlightReports.delete(dedupeKey); return { success: true };
+    return { success: true };
   } catch (error) {
     console.error("Assessment report send failed:", error);
-    inFlightReports.delete(dedupeKey); return { success: false, error: "send_failed" };
+    return { success: false, error: "send_failed" };
   }
 }
