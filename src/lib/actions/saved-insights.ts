@@ -1,17 +1,17 @@
 'use server';
 
-import { getSession } from './auth';
+import { getVerifiedUser } from '@/lib/session';
 import { getStrapiBaseUrl, toAbsoluteUrl, extractMediaUrl } from '@/lib/strapi';
 import { type Locale } from '@/lib/i18n';
 import { revalidatePath } from 'next/cache';
 
 export async function isInsightSavedAction(insightId: string, insightType: string): Promise<boolean> {
-  const session = await getSession();
-  if (!session) return false;
+  const verified = await getVerifiedUser();
+  if (!verified) return false;
+  const { session } = verified;
 
   try {
     const params = new URLSearchParams();
-    params.append('filters[user][id][$eq]', session.user.id.toString());
     params.append('filters[insightId][$eq]', insightId);
     params.append('filters[insightType][$eq]', insightType);
 
@@ -32,13 +32,13 @@ export async function isInsightSavedAction(insightId: string, insightType: strin
 }
 
 export async function toggleSaveInsightAction(insightId: string, insightType: string): Promise<{ success: boolean; saved?: boolean; error?: string }> {
-  const session = await getSession();
-  if (!session) return { success: false, error: 'Not authenticated' };
+  const verified = await getVerifiedUser();
+  if (!verified) return { success: false, error: 'Not authenticated' };
+  const { session, user } = verified;
 
   try {
     // Check if it already exists
     const params = new URLSearchParams();
-    params.append('filters[user][id][$eq]', session.user.id.toString());
     params.append('filters[insightId][$eq]', insightId);
     params.append('filters[insightType][$eq]', insightType);
 
@@ -82,7 +82,7 @@ export async function toggleSaveInsightAction(insightId: string, insightType: st
         },
         body: JSON.stringify({
           data: {
-            user: session.user.id,
+            // Ownership is assigned server-side by Strapi; never sent by the client.
             insightId: insightId,
             insightType: insightType,
           },
@@ -110,7 +110,9 @@ export type SavedInsightsData = {
 };
 
 export async function getSavedInsightsAction(locale: Locale): Promise<SavedInsightsData> {
-  const session = await getSession();
+  const verified = await getVerifiedUser();
+  const session = verified?.session;
+  const user = verified?.user;
   const defaultData: SavedInsightsData = {
     articles: [],
     newsItems: [],
@@ -119,10 +121,10 @@ export async function getSavedInsightsAction(locale: Locale): Promise<SavedInsig
     podcasts: [],
   };
 
-  if (!session) return defaultData;
+  if (!session || !user) return defaultData;
 
   try {
-    const res = await fetch(`${getStrapiBaseUrl()}/api/saved-insights?filters[user][id][$eq]=${session.user.id}&pagination[pageSize]=100`, {
+    const res = await fetch(`${getStrapiBaseUrl()}/api/saved-insights?pagination[pageSize]=100`, {
       headers: {
         Authorization: `Bearer ${session.jwt}`,
       },
@@ -171,11 +173,12 @@ export async function getSavedInsightsAction(locale: Locale): Promise<SavedInsig
 }
 
 export async function getSavedInsightIdsAction(): Promise<string[]> {
-  const session = await getSession();
-  if (!session) return [];
+  const verified = await getVerifiedUser();
+  if (!verified) return [];
+  const { session } = verified;
 
   try {
-    const res = await fetch(`${getStrapiBaseUrl()}/api/saved-insights?filters[user][id][$eq]=${session.user.id}&pagination[pageSize]=100&fields[0]=insightId`, {
+    const res = await fetch(`${getStrapiBaseUrl()}/api/saved-insights?pagination[pageSize]=100&fields[0]=insightId`, {
       headers: {
         Authorization: `Bearer ${session.jwt}`,
       },
