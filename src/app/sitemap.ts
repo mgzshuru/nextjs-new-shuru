@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { locales, siteUrl } from '@/lib/i18n';
 import { getStrapiBaseUrl, getStrapiRequestHeaders } from '@/lib/strapi';
 export const revalidate = 3600;
-const staticPaths = ['', '/about', '/services', '/experts', '/insights', '/insights/articles', '/insights/news', '/insights/podcasts', '/company-profile', '/contact', '/request-info'];
+const staticPaths = ['', '/about', '/services', '/experts', '/insights', '/insights/articles', '/insights/news', '/insights/podcasts', '/company-profile', '/contact', '/request-info', '/assessments', '/maturity'];
 async function fetchSlugs(endpoint: string, locale: string): Promise<{ slug: string; updatedAt?: string }[]> {
   try {
     const params = new URLSearchParams({ locale, 'fields[0]': 'slug', 'fields[1]': 'updatedAt', 'pagination[pageSize]': '200' });
