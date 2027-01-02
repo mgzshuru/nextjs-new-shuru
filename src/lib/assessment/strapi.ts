@@ -15,7 +15,7 @@
 //    persisted snapshot file via ASSESSMENT_LKG_FILE) with its fingerprint
 //    and fetch date, still honouring its tombstones. Only if no LKG exists
 //    serve the bundled registry, tagged "bundled-fallback", with a warning.
-import { ASSESSMENT_MODELS } from "./registry";
+import { ASSESSMENT_MODELS, orderModels } from "./registry";
 import {
   STANDARD_DISCLAIMER,
   contentHashOf,
@@ -67,7 +67,7 @@ function catalogHash(models: AssessmentModel[], disabledSlugs: string[]): string
 }
 
 function bundledCatalog(source: "bundled" | "bundled-fallback", notice?: Localized): AssessmentCatalog {
-  const models = ASSESSMENT_MODELS.map((m) => tagModel(m, source));
+  const models = orderModels(ASSESSMENT_MODELS.map((m) => tagModel(m, source)));
   return {
     models,
     source,
@@ -245,6 +245,9 @@ function catalogFromCms(arList: AnyRecord[], enList: AnyRecord[], fetchedAt: str
       invalidSlugs.push(slug);
     }
   }
+  const ordered = orderModels(models);
+  models.length = 0;
+  models.push(...ordered);
   const hash = catalogHash(models, disabledSlugs);
   lastKnownGood = {
     models: models.map((m) => ({ ...m, source: "lkg" as const })),
@@ -315,7 +318,7 @@ export async function getAssessmentCatalog(): Promise<AssessmentCatalog> {
     const lkg = lastKnownGood ?? (await loadPersistedLkg());
     if (lkg) {
       return {
-        models: lkg.models.filter((m) => !lkg.disabledSlugs.includes(m.slug)),
+        models: orderModels(lkg.models.filter((m) => !lkg.disabledSlugs.includes(m.slug))),
         source: "lkg",
         disabledSlugs: lkg.disabledSlugs,
         invalidSlugs: [],

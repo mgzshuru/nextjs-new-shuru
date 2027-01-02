@@ -1,11 +1,11 @@
 // Actual PDF report attachment, generated server-side.
 // Pages are rendered with @napi-rs/canvas (HarfBuzz shaping => correct
 // Arabic RTL) using the site fonts, then assembled into a real PDF with
-// DCTDecode page images. No new dependency. The logo is the official
-// site logo file (public/shuru-logo.svg, rasterised faithfully to
-// public/shuru-logo.jpg) used exactly as supplied: whole frame, original
-// colours, aspect preserved — never cropped, redrawn, recomposed from a
-// symbol + text, or replaced with the "SHURU Consulting" variant.
+// DCTDecode page images. No new dependency. The mark is the transparent
+// SHURU symbol supplied by Abdullah (public/shuru-symbol.png, white
+// background removed only): original colours and aspect preserved, no
+// white box, never redrawn or replaced with the "SHURU Consulting"
+// variant.
 import fs from "fs";
 import path from "path";
 import { createCanvas, GlobalFonts, loadImage, type Canvas, type SKRSContext2D } from "@napi-rs/canvas";
@@ -81,7 +81,7 @@ export async function buildReportPdf(args: {
   let page!: Page;
   let y = 0;
 
-  const logoPath = path.join(process.cwd(), "public", "shuru-logo.jpg");
+  const logoPath = path.join(process.cwd(), "public", "shuru-symbol.png");
   const logo = fs.existsSync(logoPath) ? await loadImage(logoPath) : null;
 
   function newPage(first = false) {
@@ -93,8 +93,8 @@ export async function buildReportPdf(args: {
     pages.push(page);
     y = first ? 0 : 250;
     if (!first) {
-      // Running header: the whole official logo file, as supplied.
-      drawLogo(ctx, 12, 210);
+      // Running header: transparent symbol, no background box.
+      drawLogo(ctx, 24, 170);
       ctx.strokeStyle = LINE;
       ctx.beginPath();
       ctx.moveTo(MARGIN, 235);
@@ -104,15 +104,11 @@ export async function buildReportPdf(args: {
   }
 
   function drawLogo(ctx: SKRSContext2D, top: number, height: number) {
-    // Whole logo file at the start edge, aspect preserved, on white so
-    // the original navy/teal artwork shows exactly as supplied.
+    // Transparent symbol at the start edge, aspect preserved, drawn
+    // directly on the page/band with no background box.
     if (!logo) return;
     const width = (logo.width / logo.height) * height;
     const x = ar ? W - MARGIN - width : MARGIN;
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.roundRect(x, top, width, height, 14);
-    ctx.fill();
     ctx.drawImage(logo, x, top, width, height);
   }
 
@@ -183,8 +179,8 @@ export async function buildReportPdf(args: {
     ctx.fillRect(0, 0, W, 760);
     ctx.fillStyle = TEAL;
     ctx.fillRect(0, 760, W, 8);
-    drawLogo(ctx, 24, 430);
-    y = 462;
+    drawLogo(ctx, 36, 300);
+    y = 370;
     // Title block inside the band (white text).
     const titleLines = wrap(txt(model.title), `56px ${bold}`, W - MARGIN * 2);
     ctx.fillStyle = "#ffffff";
