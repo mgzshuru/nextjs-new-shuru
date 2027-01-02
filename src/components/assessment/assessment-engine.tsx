@@ -549,7 +549,7 @@ export function AssessmentEngine({
               methodology and indicative disclaimer. Hidden on screen. */}
           
           <div className={`${styles.wrap} ${styles["print-header"]}`} aria-hidden="true">
-            <div className={styles["print-header-top"]}>
+            <div className={styles["print-header-top"]}><span className={styles["print-logo"]}><img src="https://shuru-bkt.s3.eu-west-3.amazonaws.com/IMG_8220_3000ef617d.png" alt="شروع SHURU" width={180} /></span>
               
               <div className={styles["print-header-meta"]}>
                 <p className={styles["print-eyebrow"]}>
