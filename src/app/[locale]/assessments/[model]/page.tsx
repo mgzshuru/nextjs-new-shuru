@@ -10,7 +10,7 @@ import { type Locale, isLocale, defaultLocale } from "@/lib/i18n";
 // 404, never fall back to a statically generated bundled copy.
 export const dynamic = "force-dynamic";
 
-// Staging: noindex until approved for production launch.
+
 export async function generateMetadata({
   params,
 }: {
@@ -27,7 +27,7 @@ export async function generateMetadata({
     path: `/assessments/${model.slug}`,
     title: `${ar ? model.title.ar : model.title.en} | ${ar ? "شروع" : "SHURU"}`,
     description: ar ? model.description.ar : model.description.en,
-    noIndex: true,
+
   });
 }
 
