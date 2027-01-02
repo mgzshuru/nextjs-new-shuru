@@ -51,7 +51,12 @@ function LoginFormContent({ locale }: { locale: string }) {
       const result = await loginAction(values);
       if (result.success) {
         toast.success(t('auth.successProfileUpdate') || 'Welcome back!');
-        const redirectTo = searchParams.get('redirect') || `/${locale}/profile`;
+        const requestedRedirect = searchParams.get('redirect');
+        // Internal locale paths only; never an open redirect.
+        const redirectTo =
+          requestedRedirect && /^\/(ar|en)\/[A-Za-z0-9\-._~!$&'()*+,;=:@%/?#]*$/.test(requestedRedirect) && !requestedRedirect.includes('//')
+            ? requestedRedirect
+            : `/${locale}/profile`;
         router.push(redirectTo);
         router.refresh();
       } else {
