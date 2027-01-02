@@ -4,8 +4,8 @@ import { getAssessmentCatalog } from "@/lib/assessment/strapi";
 import { questionCount } from "@/lib/assessment/types";
 import { buildMetadata } from "@/lib/seo";
 import { type Locale, isLocale, defaultLocale } from "@/lib/i18n";
+import styles from "@/components/assessment/assessment.module.css";
 
-// Staging: not linked from navigation, noindex until approved for launch.
 // Always dynamic: a CMS tombstone (active=false) must hide a model on the
 // next request, never serve a statically baked bundled copy.
 export const dynamic = "force-dynamic";
@@ -39,80 +39,112 @@ export default async function AssessmentsPage({
   const ar = locale === "ar";
   const catalog = await getAssessmentCatalog();
   const models = catalog.models;
+  const t = (a: string, e: string) => (ar ? a : e);
+
   return (
-    <main
-      dir={ar ? "rtl" : "ltr"}
-      style={{ background: "#f5f7f8", padding: "56px 20px 72px" }}
-    >
-      <div style={{ maxWidth: 1160, margin: "0 auto" }}>
-        <p style={{ color: "#216e6c", fontWeight: 700, letterSpacing: ".07em" }}>
-          SHURU ASSESSMENT CENTER
-        </p>
-        <h1 style={{ color: "#141936", fontSize: "clamp(2rem,4vw,3.2rem)", margin: "10px 0" }}>
-          {ar ? "مركز التقييم المؤسسي" : "Institutional Assessment Center"}
-        </h1>
-        <p style={{ color: "#626a7a", maxWidth: 720, fontSize: 18 }}>
-          {ar
-            ? "تقييمات ذاتية استرشادية بمحرك موحد: نتائج فورية، تحليل فجوات، وخارطة تحسين 30/60/90 يومًا. تُحفظ الإجابات محليًا في متصفحك فقط."
-            : "Indicative self-assessments on one unified engine: instant results, gap analysis and a 30/60/90-day roadmap. Answers stay in your browser only."}
-        </p>
-        {models.length === 0 && (
-          <p style={{ color: "#626a7a", fontSize: 18, marginTop: 36 }}>
-            {ar ? "لا توجد تقييمات متاحة حاليًا." : "No assessments are currently available."}
+    <main className={styles.root} dir={ar ? "rtl" : "ltr"}>
+      <section className={styles["catalog-hero"]}>
+        <div className={styles.wrap}>
+          <p className={styles.eyebrow}>SHURU ASSESSMENT CENTER</p>
+          <h1>{t("مركز التقييم المؤسسي", "Institutional Assessment Center")}</h1>
+          <p className={styles["catalog-lede"]}>
+            {t(
+              "قيّم نضج مؤسستك في دقائق: نتائج فورية، تحليل فجوات واضح، وخارطة تحسين عملية 30/60/90 يومًا — دون تسجيل، وإجاباتك تبقى في متصفحك فقط.",
+              "Assess your organisation's maturity in minutes: instant results, a clear gap analysis and a practical 30/60/90-day improvement roadmap — no sign-up, and your answers stay in your browser only.",
+            )}
           </p>
-        )}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,280px),1fr))",
-            gap: 16,
-            marginTop: 36,
-          }}
-        >
-          {models.map((m) => (
-            <article
-              key={m.id}
-              style={{
-                background: "#fff",
-                border: "1px solid #dde4e7",
-                borderRadius: 18,
-                padding: 24,
-                display: "flex",
-                flexDirection: "column",
-                gap: 10,
-                textAlign: "start",
-                overflowWrap: "anywhere",
-              }}
-            >
-              <h2 style={{ color: "#141936", fontSize: 20, margin: 0 }}>
-                {ar ? m.title.ar : m.title.en}
-              </h2>
-              <p style={{ color: "#626a7a", margin: 0, flex: 1, textAlign: "start", lineHeight: 1.8 }}>
-                {ar ? m.description.ar : m.description.en}
-              </p>
-              <p style={{ color: "#626a7a", fontSize: 14, margin: 0, textAlign: "start", whiteSpace: "normal", overflowWrap: "anywhere" }}>
-                {questionCount(m)} {ar ? "سؤالًا" : "questions"} · {m.dimensions.length}{" "}
-                {ar ? "أبعاد" : "dimensions"} · <span dir="ltr">{m.estimatedMinutes}</span>{" "}
-                {ar ? "دقائق" : "minutes"}
-              </p>
-              <Link
-                href={`/${locale}/assessments/${m.slug}`}
-                style={{
-                  background: "#3fa7a3",
-                  color: "#141936",
-                  fontWeight: 700,
-                  borderRadius: 10,
-                  padding: "12px 18px",
-                  textAlign: "center",
-                  textDecoration: "none",
-                }}
-              >
-                {ar ? "ابدأ التقييم" : "Start assessment"}
-              </Link>
-            </article>
-          ))}
+          <ul className={styles["catalog-stats"]}>
+            <li>
+              <strong dir="ltr">{models.length}</strong>
+              <span>{t("نماذج تقييم", "assessment models")}</span>
+            </li>
+            <li>
+              <strong dir="ltr">30/60/90</strong>
+              <span>{t("خارطة تحسين بالأيام", "day improvement roadmap")}</span>
+            </li>
+            <li>
+              <strong>{t("فوري", "Instant")}</strong>
+              <span>{t("نتيجة وتقرير PDF", "result & PDF report")}</span>
+            </li>
+          </ul>
         </div>
-      </div>
+      </section>
+
+      <section className={styles["catalog-body"]}>
+        <div className={styles.wrap}>
+          <div className={styles["section-heading"]}>
+            <h2>{t("اختر التقييم المناسب", "Choose your assessment")}</h2>
+            <p>
+              {t(
+                "كل نموذج يقيس أبعادًا محددة ويمنحك أولويات تحسين مرتبة بالأثر.",
+                "Each model measures defined dimensions and ranks improvement priorities by impact.",
+              )}
+            </p>
+          </div>
+
+          {models.length === 0 ? (
+            <p className={styles.muted}>
+              {t("لا توجد تقييمات متاحة حاليًا.", "No assessments are currently available.")}
+            </p>
+          ) : (
+            <div className={styles["catalog-grid"]}>
+              {models.map((m, i) => (
+                <article key={m.id} className={styles["model-card"]}>
+                  <div className={styles["model-card-top"]}>
+                    <span className={styles["model-index"]} dir="ltr">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className={styles["model-time"]}>
+                      <span dir="ltr">{m.estimatedMinutes}</span>{" "}
+                      {t("دقائق", "minutes")}
+                    </span>
+                  </div>
+                  <h3>{ar ? m.title.ar : m.title.en}</h3>
+                  <p className={styles["model-desc"]}>
+                    {ar ? m.description.ar : m.description.en}
+                  </p>
+                  <ul className={styles["model-dims"]} aria-label={t("الأبعاد", "Dimensions")}>
+                    {m.dimensions.map((d) => (
+                      <li key={d.short.en}>{ar ? d.short.ar : d.short.en}</li>
+                    ))}
+                  </ul>
+                  <div className={styles["model-meta"]}>
+                    <span>
+                      <strong dir="ltr">{questionCount(m)}</strong>{" "}
+                      {t("سؤالًا", "questions")}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      <strong dir="ltr">{m.dimensions.length}</strong>{" "}
+                      {t("أبعاد", "dimensions")}
+                    </span>
+                  </div>
+                  <Link
+                    href={`/${locale}/assessments/${m.slug}`}
+                    className={styles["model-cta"]}
+                  >
+                    <span>{t("ابدأ التقييم", "Start assessment")}</span>
+                    <span aria-hidden="true" className={styles["model-arrow"]}>
+                      {ar ? "←" : "→"}
+                    </span>
+                  </Link>
+                </article>
+              ))}
+            </div>
+          )}
+
+          <div className={styles.note}>
+            <span aria-hidden="true">ⓘ</span>
+            <div>
+              <strong>{t("تنبيه منهجي:", "Methodology note:")}</strong>{" "}
+              {t(
+                "هذه تقييمات ذاتية استرشادية لأغراض التوعية والتخطيط الأولي، وليست اعتمادًا أو شهادة أو مقارنة معيارية. لا تُرسل إجاباتك إلى شروع ولا تُحفظ إلا محليًا في متصفحك.",
+                "These are indicative self-assessments for awareness and initial planning — not accreditation, certification or a benchmark. Your answers are never sent to SHURU and are stored only locally in your browser.",
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
