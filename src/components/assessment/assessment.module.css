@@ -19,7 +19,7 @@
 /* Screen: print header never shows. Print: it replaces the navy result
    head and the site chrome, so the PDF carries the original SHURU logo,
    model name/version, assessment date, methodology and disclaimer. */
-.print-header{display:none}
+.print-header{display:none}.result-logo,.brand-logo,.print-logo,.print-running-logo{background:#141936!important;border-radius:10px;padding:8px 12px}.result-logo{width:230px!important;height:auto!important;display:flex!important;align-items:center}.result-logo img,.brand-logo img,.print-logo img,.print-running-logo img{width:100%!important;height:auto!important;max-width:100%!important;position:static!important;transform:none!important;object-fit:contain!important}
 @media (prefers-reduced-motion:reduce){
  .root *,.root *::before,.root *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
